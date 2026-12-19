@@ -101,7 +101,8 @@ echo html_writer::tag('p', get_string('livereport', 'quizaccess_cdexamsave'), ['
 echo html_writer::tag('h1', format_string($quiz->name));
 echo html_writer::tag('p', get_string('reportintro', 'quizaccess_cdexamsave'));
 echo html_writer::end_div();
-echo html_writer::link(new moodle_url('/mod/quiz/view.php', ['id' => $cm->id]), '← ' . get_string('backtoquiz', 'quizaccess_cdexamsave'), [
+$quizurl = new moodle_url('/mod/quiz/view.php', ['id' => $cm->id]);
+echo html_writer::link($quizurl, '← ' . get_string('backtoquiz', 'quizaccess_cdexamsave'), [
     'class' => 'cdexamsave-hero-back',
 ]);
 echo html_writer::end_tag('header');

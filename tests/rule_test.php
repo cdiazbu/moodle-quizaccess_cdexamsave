@@ -37,6 +37,39 @@ final class rule_test extends \advanced_testcase {
     }
 
     /**
+     * Moodle asks for the deadline before the new attempt has a database id.
+     *
+     * @covers \quizaccess_cdexamsave\local\control_service::get_end_time
+     * @return void
+     */
+    public function test_initial_deadline_before_insert(): void {
+        $attempt = (object) ['timestart' => 1000];
+        $quiz = (object) ['timelimit' => 120];
+        $this->assertSame(1120, local\control_service::get_end_time($attempt, $quiz));
+        $quiz->timelimit = 0;
+        $this->assertFalse(local\control_service::get_end_time($attempt, $quiz));
+    }
+
+    /**
+     * A programmatically created quiz may omit the display mode.
+     *
+     * @covers ::save_settings
+     * @return void
+     */
+    public function test_default_display_mode_when_omitted(): void {
+        global $DB;
+
+        $this->resetAfterTest(true);
+        $course = $this->getDataGenerator()->create_course();
+        $quiz = $this->getDataGenerator()->create_module('quiz', [
+            'course' => $course->id,
+            'cdexamsaveenabled' => 1,
+        ]);
+        $mode = $DB->get_field('quizaccess_cdexamsave', 'displaymode', ['quizid' => $quiz->id], MUST_EXIST);
+        $this->assertSame('both', $mode);
+    }
+
+    /**
      * Settings are inserted, updated and removed without duplicates.
      *
      * @covers ::save_settings

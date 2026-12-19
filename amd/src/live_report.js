@@ -86,6 +86,13 @@ define(['core/ajax'], function(Ajax) {
             toast: document.getElementById('cdexamsave-toast')
         };
 
+        /**
+         * Create a report node with optional text.
+         * @param {String} tag Element name.
+         * @param {String} className CSS classes.
+         * @param {String} text Plain text.
+         * @returns {HTMLElement} Report element.
+         */
         function makeElement(tag, className, text) {
             var node = document.createElement(tag);
             if (className) {
@@ -97,6 +104,11 @@ define(['core/ajax'], function(Ajax) {
             return node;
         }
 
+        /**
+         * Format elapsed time for the participant card.
+         * @param {Number} seconds Elapsed seconds.
+         * @returns {String} Formatted duration.
+         */
         function formatDuration(seconds) {
             var safe = Math.max(0, Number(seconds) || 0);
             var hours = Math.floor(safe / 3600);
@@ -218,6 +230,10 @@ define(['core/ajax'], function(Ajax) {
             });
         }
 
+        /**
+         * Open the decision dialog.
+         * @param {HTMLElement} button Selected action.
+         */
         function openControlDialog(button) {
             var card = button.closest('[data-attemptid]');
             var attemptid = Number(card.dataset.attemptid);
@@ -240,11 +256,17 @@ define(['core/ajax'], function(Ajax) {
             elements.dialogconfirm.focus();
         }
 
+        /**
+         * Dismiss the decision dialog.
+         */
         function closeControlDialog() {
             elements.dialog.hidden = true;
             pendingaction = null;
         }
 
+        /**
+         * Send the confirmed teacher decision.
+         */
         function confirmControl() {
             if (!pendingaction) {
                 return;

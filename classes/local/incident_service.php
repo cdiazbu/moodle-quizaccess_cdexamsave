@@ -100,7 +100,7 @@ class incident_service {
                 $session->lostsince = 0;
             }
             $session->pagesessionid = $pagesessionid;
-        } elseif ($action === 'lost') {
+        } else if ($action === 'lost') {
             $event = self::record_loss(
                 $attempt,
                 $pagesessionid,
@@ -118,7 +118,7 @@ class incident_service {
             if (!empty($config->autopause)) {
                 control_service::pause($attempt, $session, $reason, $now);
             }
-        } elseif ($action === 'returned') {
+        } else if ($action === 'returned') {
             self::record_return(
                 $attempt,
                 $pagesessionid,

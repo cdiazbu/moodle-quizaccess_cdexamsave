@@ -152,7 +152,7 @@ class quizaccess_cdexamsave extends \mod_quiz\local\access_rule_base {
         $record->graceperiodms = (int) ($quiz->cdexamsavegraceperiodms ?? 1000);
         $record->autopause = empty($quiz->cdexamsaveautopause) ? 0 : 1;
         $record->displaymode = in_array(($quiz->cdexamsavedisplaymode ?? 'both'), ['photo', 'name', 'both'], true)
-            ? $quiz->cdexamsavedisplaymode : 'both';
+            ? ($quiz->cdexamsavedisplaymode ?? 'both') : 'both';
         $record->showprogress = empty($quiz->cdexamsaveshowprogress) ? 0 : 1;
         $record->timemodified = $now;
 
@@ -248,23 +248,42 @@ class quizaccess_cdexamsave extends \mod_quiz\local\access_rule_base {
         $page->requires->js_call_amd('quizaccess_cdexamsave/monitor', 'init', [$config]);
     }
 
-    /** Replace the standard timelimit calculation so paused time is not consumed. */
+    /**
+     * Replace the standard timelimit calculation so paused time is not consumed.
+     *
+     * @return array
+     */
     public function get_superceded_rules() {
         return ['timelimit'];
     }
 
-    /** Return the server-authoritative deadline for this attempt. */
+    /**
+     * Return the server-authoritative deadline for this attempt.
+     *
+     * @param \stdClass $attempt Quiz attempt.
+     * @return int|false
+     */
     public function end_time($attempt) {
         return \quizaccess_cdexamsave\local\control_service::get_end_time($attempt, $this->quiz);
     }
 
-    /** Keep Moodle's timer display aligned with the frozen deadline. */
+    /**
+     * Keep Moodle's timer display aligned with the frozen deadline.
+     *
+     * @param \stdClass $attempt Quiz attempt.
+     * @param int $timenow Current timestamp.
+     * @return int|false
+     */
     public function time_left_display($attempt, $timenow) {
         $endtime = $this->end_time($attempt);
         return $endtime === false ? false : $endtime - $timenow;
     }
 
-    /** Block server-side answer processing while a teacher decision is pending. */
+    /**
+     * Block server-side answer processing while a teacher decision is pending.
+     *
+     * @return string|false
+     */
     public function prevent_access() {
         global $DB, $USER;
         $sql = "SELECT s.controlstate

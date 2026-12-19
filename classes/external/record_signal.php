@@ -62,6 +62,9 @@ class record_signal extends external_api {
      * @param string $reason Detection reason.
      * @param int $clienttime Client Unix timestamp.
      * @param int $duration Client duration in seconds.
+     * @param int $page Current quiz page.
+     * @param int $progress Estimated completion percentage.
+     * @param string $questionlabel Visible question label.
      * @return array
      */
     public static function execute(
@@ -115,7 +118,11 @@ class record_signal extends external_api {
         return self::state_structure();
     }
 
-    /** Shared response schema for monitor and teacher-control requests. */
+    /**
+     * Shared response schema for monitor and teacher-control requests.
+     *
+     * @return external_single_structure
+     */
     public static function state_structure(): external_single_structure {
         return new external_single_structure([
             'accepted' => new external_value(PARAM_BOOL, 'Whether the signal was accepted'),

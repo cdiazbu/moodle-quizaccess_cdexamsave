@@ -1,5 +1,13 @@
 # Change log
 
+## 1.1.3 — 2026-12-19
+
+- Beta candidate based on the verified Marketplace 1.1.2 package. Do not downgrade to 1.0.x.
+- Load the core quiz backup and restore classes before extending them (#6, #7, #10). Includes test scenarios adapted from Christian Abila (#8).
+- Compute the first timed deadline before Moodle assigns the attempt ID.
+- Default to the configured display mode fallback when a quiz creator omits that field.
+- No new tables or fields since 1.1.2. Upgrades from 1.0.4 retain monitoring settings and leave automatic pausing off for existing quizzes.
+
 ## 1.1.2 — 2026-08-23
 
 - Reduced the Live Control hero, toolbar and summary-card footprint to expose more of the classroom at once.

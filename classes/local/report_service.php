@@ -147,9 +147,9 @@ class report_service {
             if ($controlstate === control_service::PAUSED || $focuslost) {
                 $status = 'attention';
                 $attentioncount++;
-            } elseif (!$session) {
+            } else if (!$session) {
                 $status = 'notstarted';
-            } elseif (($now - $lastheartbeat) > $staleseconds) {
+            } else if (($now - $lastheartbeat) > $staleseconds) {
                 $status = 'disconnected';
             } else {
                 $status = 'connected';
@@ -231,7 +231,14 @@ class report_service {
         ];
     }
 
-    /** Check whether the current teacher may act on a participant under separate-group rules. */
+    /**
+     * Check whether the current teacher may act on a participant under separate-group rules.
+     *
+     * @param \stdClass $cm Quiz course module.
+     * @param \context_module $context Quiz context.
+     * @param int $userid Participant ID.
+     * @return bool
+     */
     public static function can_view_user(\stdClass $cm, \context_module $context, int $userid): bool {
         $allowed = self::get_allowed_userids($cm, $context, 0);
         return $allowed === null || in_array($userid, $allowed, true);
