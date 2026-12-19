@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   test:
-    name: Moodle 4.5 / PHP ${{ matrix.php }} / ${{ matrix.database }}
+    name: Moodle ${{ matrix.moodle }} / PHP ${{ matrix.php }} / ${{ matrix.database }}
     runs-on: ubuntu-24.04
 
     services:
@@ -46,6 +46,10 @@ jobs:
       matrix:
         php: ["8.1", "8.2", "8.3"]
         database: [pgsql, mariadb]
+        moodle: ["4.5"]
+        include:
+          - {php: "8.3", database: pgsql, moodle: "5.0"}
+          - {php: "8.3", database: mariadb, moodle: "5.0"}
 
     steps:
       - name: Check out plugin
@@ -73,10 +77,10 @@ jobs:
       - name: Validate release tree
         run: python3 plugin/tools/validate_release.py
 
-      - name: Install Moodle 4.5 test site
+      - name: Install Moodle test site
         env:
           DB: ${{ matrix.database }}
-          MOODLE_BRANCH: MOODLE_405_STABLE
+          MOODLE_BRANCH: ${{ matrix.moodle == '5.0' && 'MOODLE_500_STABLE' || 'MOODLE_405_STABLE' }}
         run: moodle-plugin-ci install --plugin ./plugin --db-host=127.0.0.1
 
       - name: PHP lint
@@ -119,3 +123,7 @@ jobs:
       - name: PHPUnit
         if: ${{ !cancelled() }}
         run: moodle-plugin-ci phpunit --fail-on-warning
+
+      - name: Behat backup and restore regression
+        if: ${{ !cancelled() && matrix.php == '8.3' }}
+        run: moodle-plugin-ci behat --profile chrome --tags=@quizaccess_cdexamsave
