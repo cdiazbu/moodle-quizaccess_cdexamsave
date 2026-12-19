@@ -40,4 +40,12 @@ $functions = [
         'loginrequired' => true,
         'capabilities' => 'quizaccess/cdexamsave:viewreport',
     ],
+    'quizaccess_cdexamsave_control_attempt' => [
+        'classname' => 'quizaccess_cdexamsave\\external\\control_attempt',
+        'description' => 'Resume or permanently finish a paused monitored attempt.',
+        'type' => 'write',
+        'ajax' => true,
+        'loginrequired' => true,
+        'capabilities' => 'quizaccess/cdexamsave:manageattempts',
+    ],
 ];

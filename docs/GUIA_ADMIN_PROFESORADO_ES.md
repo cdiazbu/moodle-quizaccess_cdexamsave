@@ -2,7 +2,7 @@
 
 ## 1. Finalidad y límites
 
-CD ExamFocus registra cambios de foco del navegador durante intentos reales y en curso de cuestionarios Moodle. Ayuda a localizar intentos que requieren revisión. No bloquea otras aplicaciones, no muestra qué abrió el alumno y no demuestra por sí solo una conducta indebida.
+CD ExamFocus registra cambios de foco del navegador durante intentos reales y en curso de cuestionarios Moodle. Live Control puede pausar y bloquear el intento dentro de Moodle hasta que el profesor decida si lo reanuda o lo entrega definitivamente. No impide el cambio de aplicación del sistema operativo, no muestra qué abrió el alumno y no demuestra por sí solo una conducta indebida.
 
 ## 2. Instalación por el administrador
 
@@ -15,6 +15,7 @@ CD ExamFocus registra cambios de foco del navegador durante intentos reales y en
 7. Revisa las capacidades de los roles:
    - `quizaccess/cdexamsave:viewreport`
    - `quizaccess/cdexamsave:exportreport`
+   - `quizaccess/cdexamsave:manageattempts`
 8. Limita la exportación CSV al personal que realmente la necesite.
 
 ## 3. Ajustes generales
@@ -37,7 +38,10 @@ Empieza con los valores predeterminados. Sube el intervalo del informe a cinco o
 3. Activa **Supervisión del foco**.
 4. Mantén el aviso al alumno salvo que exista una política local documentada que justifique otra opción.
 5. Elige el margen. Un segundo es un punto de partida razonable, pero debe probarse con los dispositivos del centro.
-6. Guarda y muestra el cuestionario.
+6. Decide si se pausará automáticamente al perder el foco, cómo identificar al alumnado (foto, nombre o ambos) y si se mostrará el progreso.
+7. Guarda y muestra el cuestionario.
+
+Tras actualizar desde una versión anterior, los cuestionarios existentes mantienen el modo de solo registro. Activa la pausa automática expresamente cuando el equipo docente haya probado y aprobado el flujo Live Control.
 
 La página del cuestionario debe mostrar el aviso de supervisión. El personal autorizado también debe ver **Abrir informe en directo de CD ExamFocus**. La ruta directa es:
 
@@ -54,11 +58,12 @@ Usa dos cuentas distintas y, preferiblemente, dos perfiles del navegador:
 3. El alumno permanece en el cuestionario y se comprueba el estado conectado/activo.
 4. El alumno cambia de pestaña durante más tiempo que el margen.
 5. El profesor comprueba que aparece la pérdida de foco dentro del intervalo de actualización.
-6. El alumno regresa y confirma el aviso.
-7. El profesor comprueba que el incidente se cierra con una duración.
-8. Se exportan los dos CSV; se comprueba el incidente y que el resumen incluya también un intento sin incidencias.
-9. Se repite con una salida inferior al margen; no debe quedar un incidente persistente.
-10. Se entrega el examen normalmente y se comprueba que la navegación o entrega no genera una falsa incidencia persistente.
+6. El alumno comprueba que aparece el bloqueo no descartable y que su tiempo queda congelado.
+7. El profesor comprueba la tarjeta roja y pulsa **Dejar continuar**; el alumno debe regresar automáticamente con el tiempo exacto restante.
+8. Se repite la pérdida con un segundo intento y se prueba **Finalizar intento definitivamente**; Moodle debe entregarlo y calificarlo con normalidad.
+9. Se exportan los dos CSV; se comprueba el incidente y que el resumen incluya también un intento sin incidencias.
+10. Se repite con una salida inferior al margen; no debe quedar un incidente persistente ni pausarse el intento.
+11. Se entrega otro examen normalmente y se comprueba que la navegación o entrega no genera una falsa incidencia persistente.
 
 Repite la prueba en cada combinación de navegador y dispositivo que se vaya a declarar compatible. Conserva capturas anonimizadas y la lista de validación completada.
 
@@ -72,8 +77,9 @@ Repite la prueba en cada combinación de navegador y dispositivo que se vaya a d
    - **Sin señal reciente:** se superó el umbral; puede deberse a desconexión, suspensión o interrupción del script.
    - **Revisión recomendada:** se alcanzó un umbral configurable o el foco está perdido; sirve para ordenar el trabajo, no para decidir una conducta.
 4. Usa la búsqueda por alumno y los filtros de revisión, foco o desconexión para grupos grandes.
-5. Antes de actuar, recoge el contexto: duración, repetición, incidencia técnica y observación en el aula.
-6. Exporta cualquiera de los CSV solo cuando sea necesario y protégelo como información de evaluación.
+5. Ante una tarjeta roja, comprueba el contexto y el alumno. Usa **Dejar continuar** para conservar respuestas y tiempo, o **Finalizar intento definitivamente** solo cuando la política del centro autorice entregar el intento en ese momento.
+6. La finalización es irreversible desde Live Control y requiere la capacidad `quizaccess/cdexamsave:manageattempts`; Moodle mostrará siempre una confirmación previa.
+7. Exporta cualquiera de los CSV solo cuando sea necesario y protégelo como información de evaluación.
 
 ## 7. Interpretación
 
@@ -104,6 +110,10 @@ Aplica un procedimiento de revisión humana y documentado. Valora el patrón, du
 ### El incidente queda abierto
 
 Los navegadores móviles pueden suspender la página y retrasar la señal de regreso. Comprueba que el alumno vuelve al mismo intento activo y recupera la conexión.
+
+### El profesor pulsa «Dejar continuar» pero la tarjeta sigue roja
+
+Instala la versión 1.1.1 o posterior y purga las cachés de Moodle. Esta versión fuerza la actualización de la tarjeta aunque el refresco automático esté pausado y hace que el alumno consulte el estado de pausa aproximadamente cada 1,5 segundos. Si Moodle rechaza la orden, el diálogo mostrará el mensaje real del servidor; revisa especialmente `quizaccess/cdexamsave:manageattempts` y los grupos separados.
 
 ## 9. Desinstalación
 

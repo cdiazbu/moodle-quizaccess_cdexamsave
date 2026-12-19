@@ -45,6 +45,9 @@ class record_signal extends external_api {
             'reason' => new external_value(PARAM_ALPHANUMEXT, 'Browser detection reason', VALUE_DEFAULT, 'unknown'),
             'clienttime' => new external_value(PARAM_INT, 'Client Unix timestamp', VALUE_DEFAULT, 0),
             'duration' => new external_value(PARAM_INT, 'Client incident duration in seconds', VALUE_DEFAULT, 0),
+            'page' => new external_value(PARAM_INT, 'Current zero-based quiz page', VALUE_DEFAULT, 0),
+            'progress' => new external_value(PARAM_INT, 'Estimated progress percentage', VALUE_DEFAULT, 0),
+            'questionlabel' => new external_value(PARAM_TEXT, 'Current question label', VALUE_DEFAULT, ''),
         ]);
     }
 
@@ -69,7 +72,10 @@ class record_signal extends external_api {
         string $eventuuid = '',
         string $reason = 'unknown',
         int $clienttime = 0,
-        int $duration = 0
+        int $duration = 0,
+        int $page = 0,
+        int $progress = 0,
+        string $questionlabel = ''
     ): array {
         global $DB;
 
@@ -82,6 +88,9 @@ class record_signal extends external_api {
             'reason' => $reason,
             'clienttime' => $clienttime,
             'duration' => $duration,
+            'page' => $page,
+            'progress' => $progress,
+            'questionlabel' => $questionlabel,
         ]);
 
         $cm = get_coursemodule_from_id('quiz', $params['cmid'], 0, false, MUST_EXIST);
@@ -103,9 +112,18 @@ class record_signal extends external_api {
      * @return external_single_structure
      */
     public static function execute_returns(): external_single_structure {
+        return self::state_structure();
+    }
+
+    /** Shared response schema for monitor and teacher-control requests. */
+    public static function state_structure(): external_single_structure {
         return new external_single_structure([
             'accepted' => new external_value(PARAM_BOOL, 'Whether the signal was accepted'),
             'servertime' => new external_value(PARAM_INT, 'Server Unix timestamp'),
+            'controlstate' => new external_value(PARAM_ALPHA, 'active, paused or terminated'),
+            'paused' => new external_value(PARAM_BOOL, 'Whether the attempt is paused'),
+            'terminated' => new external_value(PARAM_BOOL, 'Whether the attempt was ended by a teacher'),
+            'redirecturl' => new external_value(PARAM_URL, 'Quiz activity URL'),
         ]);
     }
 }

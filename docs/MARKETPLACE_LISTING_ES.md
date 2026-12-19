@@ -100,12 +100,13 @@ Al comunicar un problema, indica Moodle, PHP, base de datos, navegador y sistema
 
 GNU General Public License v3 o posterior.
 
-## Novedades — 1.0.4
+## Novedades — 1.1.2
 
-- Actualiza los metadatos de la compilación estable para su publicación en Marketplace el 22 de agosto de 2026.
-- Mantiene las funciones AJAX estándar de Moodle, el envío beacon/keepalive y la deduplicación.
-- Incluye el informe por grupos con búsqueda, filtros y prioridad neutral de revisión.
-- Incluye los CSV de resumen de intentos y de detalle de incidencias.
-- Añade validación automática para mantener coherentes los metadatos de la entrega.
+- Añade una sala Live Control adaptable con foto, nombre, progreso y página actual de cada alumno.
+- Pausa y bloquea automáticamente el intento tras una pérdida de foco confirmada, conservando el tiempo restante.
+- Permite que el personal autorizado reanude o entregue definitivamente un intento mediante controles auditados y respetuosos con los grupos.
+- Mantiene las funciones AJAX estándar de Moodle, privacidad, CSV, retención y deduplicación de incidencias.
+- Corrige la reanudación docente inmediata y segura ante reintentos, así como la sincronización del alumno pausado.
+- Compacta la cabecera, los indicadores y las tarjetas sin eliminar información, para mostrar más alumnos simultáneamente.
 
-Estado de publicación: actualización estable de mantenimiento para Moodle 4.5. Las afirmaciones de compatibilidad más amplias se limitarán a los entornos realmente comprobados.
+Estado de publicación: versión beta funcional para Moodle 4.5 pendiente de la aceptación final en un entorno de pruebas.

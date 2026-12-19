@@ -36,7 +36,16 @@ class backup_quizaccess_cdexamsave_subplugin extends backup_mod_quiz_access_subp
         $setting = new backup_nested_element(
             'cdexamsave_setting',
             ['id'],
-            ['enabled', 'warnstudent', 'graceperiodms', 'timecreated', 'timemodified']
+            [
+                'enabled',
+                'warnstudent',
+                'graceperiodms',
+                'autopause',
+                'displaymode',
+                'showprogress',
+                'timecreated',
+                'timemodified',
+            ]
         );
         $subplugin->add_child($wrapper);
         $wrapper->add_child($setting);

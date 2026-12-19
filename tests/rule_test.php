@@ -55,12 +55,18 @@ final class rule_test extends \advanced_testcase {
             'cdexamsaveenabled' => 1,
             'cdexamsavewarnstudent' => 1,
             'cdexamsavegraceperiodms' => 1000,
+            'cdexamsaveautopause' => 1,
+            'cdexamsavedisplaymode' => 'photo',
+            'cdexamsaveshowprogress' => 1,
         ];
         \quizaccess_cdexamsave::save_settings($formdata);
         $record = $DB->get_record('quizaccess_cdexamsave', ['quizid' => $quiz->id], '*', MUST_EXIST);
         $this->assertSame(1, (int) $record->enabled);
         $this->assertSame(1, (int) $record->warnstudent);
         $this->assertSame(1000, (int) $record->graceperiodms);
+        $this->assertSame(1, (int) $record->autopause);
+        $this->assertSame('photo', $record->displaymode);
+        $this->assertSame(1, (int) $record->showprogress);
 
         $formdata->cdexamsavewarnstudent = 0;
         $formdata->cdexamsavegraceperiodms = 2000;
@@ -84,6 +90,9 @@ final class rule_test extends \advanced_testcase {
     public function test_settings_sql_is_namespaced(): void {
         [$fields, $joins, $params] = \quizaccess_cdexamsave::get_settings_sql(42);
         $this->assertStringContainsString('cdexamsaveenabled', $fields);
+        $this->assertStringContainsString('cdexamsaveautopause', $fields);
+        $this->assertStringContainsString('cdexamsavedisplaymode', $fields);
+        $this->assertStringContainsString('cdexamsaveshowprogress', $fields);
         $this->assertStringContainsString('{quizaccess_cdexamsave}', $joins);
         $this->assertSame([], $params);
     }

@@ -72,6 +72,19 @@ class provider implements
             ],
             'privacy:metadata:quizaccess_cdexamsave_sess'
         );
+        $collection->add_database_table(
+            'quizaccess_cdexamsave_ctl',
+            [
+                'quizid' => 'privacy:metadata:quizaccess_cdexamsave_ctl:quizid',
+                'attemptid' => 'privacy:metadata:quizaccess_cdexamsave_ctl:attemptid',
+                'userid' => 'privacy:metadata:quizaccess_cdexamsave_ctl:userid',
+                'action' => 'privacy:metadata:quizaccess_cdexamsave_ctl:action',
+                'reason' => 'privacy:metadata:quizaccess_cdexamsave_ctl:reason',
+                'actorid' => 'privacy:metadata:quizaccess_cdexamsave_ctl:actorid',
+                'timecreated' => 'privacy:metadata:quizaccess_cdexamsave_ctl:timecreated',
+            ],
+            'privacy:metadata:quizaccess_cdexamsave_ctl'
+        );
         return $collection;
     }
 
@@ -103,6 +116,14 @@ class provider implements
                   JOIN {quizaccess_cdexamsave_sess} s ON s.quizid = cm.instance
                  WHERE ctx.contextlevel = :contextlevel AND s.userid = :userid";
         $contextlist->add_from_sql($sql, $params);
+        $sql = "SELECT DISTINCT ctx.id
+                  FROM {context} ctx
+                  JOIN {course_modules} cm ON cm.id = ctx.instanceid
+                  JOIN {modules} m ON m.id = cm.module AND m.name = :modulename
+                  JOIN {quizaccess_cdexamsave_ctl} c ON c.quizid = cm.instance
+                 WHERE ctx.contextlevel = :contextlevel
+                       AND (c.userid = :userid OR c.actorid = :userid)";
+        $contextlist->add_from_sql($sql, $params);
         return $contextlist;
     }
 
@@ -129,7 +150,13 @@ class provider implements
                 'quizid' => $quizid,
                 'userid' => $userid,
             ]));
-            if (!$events && !$sessions) {
+            $controls = array_values($DB->get_records_select(
+                'quizaccess_cdexamsave_ctl',
+                'quizid = :quizid AND (userid = :userid OR actorid = :actorid)',
+                ['quizid' => $quizid, 'userid' => $userid, 'actorid' => $userid],
+                'timecreated ASC'
+            ));
+            if (!$events && !$sessions && !$controls) {
                 continue;
             }
             writer::with_context($context)->export_data(
@@ -137,6 +164,7 @@ class provider implements
                 (object) [
                     'incidents' => $events,
                     'sessions' => $sessions,
+                    'controlactions' => $controls,
                 ]
             );
         }
@@ -157,6 +185,7 @@ class provider implements
         }
         $DB->delete_records('quizaccess_cdexamsave_evt', ['quizid' => $quizid]);
         $DB->delete_records('quizaccess_cdexamsave_sess', ['quizid' => $quizid]);
+        $DB->delete_records('quizaccess_cdexamsave_ctl', ['quizid' => $quizid]);
     }
 
     /**
@@ -177,6 +206,11 @@ class provider implements
             $conditions = ['quizid' => $quizid, 'userid' => $userid];
             $DB->delete_records('quizaccess_cdexamsave_evt', $conditions);
             $DB->delete_records('quizaccess_cdexamsave_sess', $conditions);
+            $DB->delete_records('quizaccess_cdexamsave_ctl', $conditions);
+            $DB->set_field('quizaccess_cdexamsave_ctl', 'actorid', 0, [
+                'quizid' => $quizid,
+                'actorid' => $userid,
+            ]);
         }
     }
 
@@ -199,6 +233,18 @@ class provider implements
         $userlist->add_from_sql(
             'userid',
             'SELECT userid FROM {quizaccess_cdexamsave_sess} WHERE quizid = :quizid',
+            ['quizid' => $quizid]
+        );
+        $userlist->add_from_sql(
+            'userid',
+            'SELECT userid FROM {quizaccess_cdexamsave_ctl} WHERE quizid = :quizid',
+            ['quizid' => $quizid]
+        );
+        $userlist->add_from_sql(
+            'userid',
+            'SELECT actorid AS userid
+               FROM {quizaccess_cdexamsave_ctl}
+              WHERE quizid = :quizid AND actorid <> 0',
             ['quizid' => $quizid]
         );
     }
@@ -227,6 +273,18 @@ class provider implements
         $DB->delete_records_select(
             'quizaccess_cdexamsave_sess',
             "quizid = :quizid AND userid {$usersql}",
+            $params
+        );
+        $DB->delete_records_select(
+            'quizaccess_cdexamsave_ctl',
+            "quizid = :quizid AND userid {$usersql}",
+            $params
+        );
+        $DB->set_field_select(
+            'quizaccess_cdexamsave_ctl',
+            'actorid',
+            0,
+            "quizid = :quizid AND actorid {$usersql}",
             $params
         );
     }

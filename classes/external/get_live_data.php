@@ -76,6 +76,8 @@ class get_live_data extends external_api {
         return new external_single_structure([
             'servertime' => new external_value(PARAM_INT, 'Server Unix timestamp'),
             'serverTimeText' => new external_value(PARAM_TEXT, 'Formatted server time'),
+            'displaymode' => new external_value(PARAM_ALPHA, 'photo, name or both'),
+            'canmanage' => new external_value(PARAM_BOOL, 'Whether attempts can be controlled'),
             'summary' => new external_single_structure([
                 'activeAttempts' => new external_value(PARAM_INT, 'In-progress attempts'),
                 'attentionNow' => new external_value(PARAM_INT, 'Attempts with focus currently lost'),
@@ -101,6 +103,12 @@ class get_live_data extends external_api {
                 'attemptstartedtext' => new external_value(PARAM_TEXT, 'Formatted attempt start'),
                 'needsreview' => new external_value(PARAM_BOOL, 'Whether review thresholds are met'),
                 'reviewtext' => new external_value(PARAM_TEXT, 'Formatted review priority'),
+                'pictureurl' => new external_value(PARAM_URL, 'Moodle profile picture URL'),
+                'controlstate' => new external_value(PARAM_ALPHA, 'active, paused or terminated'),
+                'progress' => new external_value(PARAM_INT, 'Estimated percentage or -1'),
+                'currentpage' => new external_value(PARAM_INT, 'Current one-based quiz page'),
+                'questionlabel' => new external_value(PARAM_TEXT, 'Current question label'),
+                'elapsed' => new external_value(PARAM_INT, 'Active elapsed seconds'),
             ])),
             'incidents' => new external_multiple_structure(new external_single_structure([
                 'id' => new external_value(PARAM_INT, 'Incident ID'),

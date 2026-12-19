@@ -50,6 +50,7 @@ class cleanup extends \core\task\scheduled_task {
 
         self::delete_expired_in_batches('quizaccess_cdexamsave_evt', 'timecreated', $cutoff);
         self::delete_expired_in_batches('quizaccess_cdexamsave_sess', 'timemodified', $cutoff);
+        self::delete_expired_in_batches('quizaccess_cdexamsave_ctl', 'timecreated', $cutoff);
     }
 
     /**

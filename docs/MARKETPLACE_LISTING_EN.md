@@ -100,12 +100,13 @@ When reporting a problem, include the Moodle version, PHP version, database engi
 
 GNU General Public License v3 or later.
 
-## Release notes — 1.0.4
+## Release notes — 1.1.2
 
-- Refreshes the stable Marketplace build metadata for 22 August 2026.
-- Preserves Moodle-standard AJAX external functions, beacon/keepalive delivery and deduplication.
-- Includes the searchable, filterable group-aware report with neutral review priority.
-- Includes attempt-summary and detailed incident CSV exports.
-- Adds automated validation to keep release metadata consistent across the package.
+- Adds a responsive Live Control room with student photos, names, progress and current quiz page.
+- Automatically pauses and locks an attempt after confirmed focus loss while preserving its remaining time.
+- Lets authorised staff resume or permanently submit a paused attempt through audited, group-aware controls.
+- Preserves Moodle-standard AJAX functions, privacy controls, CSV exports, retention and incident deduplication.
+- Fixes immediate, retry-safe teacher resume and paused-student synchronisation.
+- Compacts the header, indicators and participant cards without removing information, so more students remain visible at once.
 
-Publication status: stable maintenance update for Moodle 4.5. Broader browser, database and Moodle-version claims remain limited to environments actually tested.
+Publication status: beta feature release for Moodle 4.5 pending final acceptance evidence on a staging site.

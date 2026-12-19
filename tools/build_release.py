@@ -31,21 +31,31 @@ def plugin_metadata() -> tuple[str, tuple[int, int, int, int, int, int]]:
 
 
 def release_files() -> list[Path]:
-    """Return tracked or staged files, excluding repository-only metadata."""
-    result = subprocess.run(
-        ["git", "ls-files"],
-        cwd=ROOT,
-        check=True,
-        capture_output=True,
-        text=True,
-    )
+    """Return release files from Git or a clean extracted source tree."""
+    try:
+        result = subprocess.run(
+            ["git", "ls-files"],
+            cwd=ROOT,
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        candidates = [ROOT / line for line in result.stdout.splitlines() if line]
+    except (OSError, subprocess.CalledProcessError):
+        candidates = list(ROOT.rglob("*"))
+
     paths = []
-    for line in result.stdout.splitlines():
-        if not line or line.startswith(EXCLUDED_PREFIXES):
+    for path in candidates:
+        relative = path.relative_to(ROOT).as_posix()
+        if (
+            not path.is_file()
+            or relative.startswith(EXCLUDED_PREFIXES)
+            or ".git" in path.relative_to(ROOT).parts
+            or "__pycache__" in path.parts
+            or path.suffix.lower() == ".zip"
+        ):
             continue
-        path = ROOT / line
-        if path.is_file():
-            paths.append(path)
+        paths.append(path)
     return sorted(paths, key=lambda item: item.relative_to(ROOT).as_posix())
 
 

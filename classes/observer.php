@@ -58,5 +58,6 @@ class observer {
         $attemptid = (int) $event->objectid;
         $DB->delete_records('quizaccess_cdexamsave_evt', ['attemptid' => $attemptid]);
         $DB->delete_records('quizaccess_cdexamsave_sess', ['attemptid' => $attemptid]);
+        $DB->delete_records('quizaccess_cdexamsave_ctl', ['attemptid' => $attemptid]);
     }
 }

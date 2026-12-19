@@ -46,6 +46,34 @@ define(['core/ajax'], function(Ajax) {
         var currentloss = null;
         var intentionalnavigation = false;
         var heartbeattimer = null;
+        var heartbeatcallback = null;
+        var pausedbyteacher = false;
+
+        /** Schedule exactly one state heartbeat. */
+        function scheduleHeartbeat(delay) {
+            if (!heartbeatcallback) {
+                return;
+            }
+            window.clearTimeout(heartbeattimer);
+            heartbeattimer = window.setTimeout(heartbeatcallback, delay);
+        }
+
+        /** Return bounded progress information from Moodle's question navigation. */
+        function getProgress() {
+            var buttons = Array.from(document.querySelectorAll('.qnbutton'));
+            var pageinput = document.querySelector('input[name="thispage"]');
+            var page = pageinput ? parseInt(pageinput.value, 10) || 0 : 0;
+            var completed = buttons.filter(function(button) {
+                return button.classList.contains('complete') || button.classList.contains('answersaved') ||
+                    button.classList.contains('correct') || button.classList.contains('incorrect');
+            }).length;
+            var current = document.querySelector('.qnbutton.thispage, .qnbutton[aria-current="page"]');
+            return {
+                page: page,
+                progress: buttons.length ? Math.min(100, Math.round(completed / buttons.length * 100)) : 0,
+                questionlabel: current ? current.textContent.trim().replace(/\s+/g, ' ').slice(0, 100) : ''
+            };
+        }
 
         /**
          * Read the bounded retry queue.
@@ -93,11 +121,15 @@ define(['core/ajax'], function(Ajax) {
          * @return {Object}
          */
         function completePayload(payload) {
+            var progress = getProgress();
             return Object.assign({
                 attemptid: config.attemptId,
                 cmid: config.cmId,
                 pagesessionid: pagesessionid,
-                clienttime: Math.floor(Date.now() / 1000)
+                clienttime: Math.floor(Date.now() / 1000),
+                page: progress.page,
+                progress: progress.progress,
+                questionlabel: progress.questionlabel
             }, payload);
         }
 
@@ -145,15 +177,13 @@ define(['core/ajax'], function(Ajax) {
                     if (result[0] && result[0].error) {
                         throw new Error('External service rejected the signal');
                     }
-                    return null;
+                    return result[0] ? result[0].data : null;
                 });
             } else {
                 request = Ajax.call([{
                     methodname: METHOD_NAME,
                     args: payload
-                }])[0].then(function() {
-                    return null;
-                });
+                }])[0];
             }
 
             return request.catch(function(error) {
@@ -257,6 +287,79 @@ define(['core/ajax'], function(Ajax) {
             button.focus();
         }
 
+        /** Display a non-dismissible server-authoritative attempt lock. */
+        function showControlOverlay(titletext, bodytext, mode) {
+            var overlay = document.getElementById('cdexamsave-control-lock');
+            if (!overlay) {
+                overlay = document.createElement('div');
+                overlay.id = 'cdexamsave-control-lock';
+                overlay.className = 'cdexamsave-control-lock';
+                overlay.setAttribute('role', 'alert');
+                overlay.setAttribute('aria-live', 'assertive');
+                var panel = document.createElement('section');
+                panel.className = 'cdexamsave-control-panel';
+                var icon = document.createElement('div');
+                icon.className = 'cdexamsave-control-icon';
+                icon.textContent = '!';
+                var brand = document.createElement('p');
+                brand.className = 'cdexamsave-control-brand';
+                brand.textContent = 'CD ExamFocus Live';
+                var title = document.createElement('h1');
+                title.setAttribute('data-control-title', '');
+                var body = document.createElement('p');
+                body.setAttribute('data-control-body', '');
+                var waiting = document.createElement('div');
+                waiting.className = 'cdexamsave-control-waiting';
+                var spinner = document.createElement('i');
+                var waitingtext = document.createElement('span');
+                waitingtext.textContent = config.strings.waiting;
+                waiting.appendChild(spinner);
+                waiting.appendChild(waitingtext);
+                panel.appendChild(icon);
+                panel.appendChild(brand);
+                panel.appendChild(title);
+                panel.appendChild(body);
+                panel.appendChild(waiting);
+                overlay.appendChild(panel);
+                document.body.appendChild(overlay);
+            }
+            overlay.dataset.mode = mode || 'paused';
+            overlay.querySelector('.cdexamsave-control-icon').textContent = mode === 'resumed' ? '✓' :
+                (mode === 'terminated' ? '■' : '!');
+            overlay.querySelector('[data-control-title]').textContent = titletext;
+            overlay.querySelector('[data-control-body]').textContent = bodytext || '';
+            overlay.querySelector('.cdexamsave-control-waiting').hidden = mode !== 'paused';
+            document.documentElement.classList.add('cdexamsave-attempt-locked');
+        }
+
+        /** Apply the latest control state returned by Moodle. */
+        function handleControlState(state) {
+            if (!state) {
+                return null;
+            }
+            pausedbyteacher = Boolean(state.paused);
+            if (pausedbyteacher) {
+                scheduleHeartbeat(1500);
+            }
+            if (state.terminated) {
+                showControlOverlay(config.strings.terminated, '', 'terminated');
+                window.setTimeout(function() {
+                    window.location.assign(state.redirecturl || config.quizUrl);
+                }, 1200);
+            } else if (state.paused) {
+                showControlOverlay(config.strings.pausedTitle, config.strings.pausedText, 'paused');
+            } else {
+                var lock = document.getElementById('cdexamsave-control-lock');
+                if (lock) {
+                    showControlOverlay(config.strings.resumed, '', 'resumed');
+                    window.setTimeout(function() {
+                        window.location.reload();
+                    }, 900);
+                }
+            }
+            return state;
+        }
+
         /**
          * Commit the current loss to the server.
          *
@@ -267,12 +370,17 @@ define(['core/ajax'], function(Ajax) {
                 return;
             }
             currentloss.sent = true;
+            if (config.autoPause) {
+                pausedbyteacher = true;
+                scheduleHeartbeat(1500);
+                showControlOverlay(config.strings.pausedTitle, config.strings.pausedText, 'paused');
+            }
             send(completePayload({
                 action: 'lost',
                 eventuuid: currentloss.id,
                 reason: currentloss.reason,
                 clienttime: Math.floor(currentloss.startedat / 1000)
-            }), beacon, true);
+            }), beacon, true).then(handleControlState);
         }
 
         /**
@@ -339,8 +447,10 @@ define(['core/ajax'], function(Ajax) {
                 eventuuid: loss.id,
                 reason: loss.reason,
                 duration: Math.max(1, Math.round(durationms / 1000))
-            }), false, true);
-            showWarning(durationms);
+            }), false, true).then(handleControlState);
+            if (!config.autoPause) {
+                showWarning(durationms);
+            }
         }
 
         /**
@@ -395,7 +505,7 @@ define(['core/ajax'], function(Ajax) {
          */
         function start() {
             addBadge();
-            send(completePayload({action: 'init'}), false, false).catch(function() {
+            send(completePayload({action: 'init'}), false, false).then(handleControlState).catch(function() {
                 // A later heartbeat or incident will initialise the session.
                 return null;
             }).then(function() {
@@ -404,14 +514,23 @@ define(['core/ajax'], function(Ajax) {
             }).catch(function() {
                 return null;
             });
-            heartbeattimer = window.setInterval(function() {
+            heartbeatcallback = function() {
                 if (document.visibilityState === 'visible') {
-                    send(completePayload({action: 'heartbeat'}), false, false);
+                    flushQueue().then(function() {
+                        return send(completePayload({action: 'heartbeat'}), false, false);
+                    }).then(handleControlState).catch(function() {
+                        return null;
+                    }).finally(function() {
+                        scheduleHeartbeat(pausedbyteacher ? 1500 : config.heartbeatMs);
+                    });
+                } else {
+                    scheduleHeartbeat(pausedbyteacher ? 1500 : config.heartbeatMs);
                 }
-            }, config.heartbeatMs);
+            };
+            scheduleHeartbeat(pausedbyteacher ? 1500 : config.heartbeatMs);
             window.addEventListener('unload', function() {
                 if (heartbeattimer) {
-                    window.clearInterval(heartbeattimer);
+                    window.clearTimeout(heartbeattimer);
                 }
             });
         }

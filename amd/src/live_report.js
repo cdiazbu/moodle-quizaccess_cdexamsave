@@ -11,6 +11,7 @@ define(['core/ajax'], function(Ajax) {
     'use strict';
 
     var METHOD_NAME = 'quizaccess_cdexamsave_get_live_data';
+    var CONTROL_METHOD = 'quizaccess_cdexamsave_control_attempt';
 
     /**
      * Create a cell with text-only content.
@@ -52,10 +53,14 @@ define(['core/ajax'], function(Ajax) {
     function createReport(config) {
         var paused = false;
         var busy = false;
+        var forcedrefreshqueued = false;
         var timer = null;
         var firstSnapshot = true;
         var knownIncidentIds = {};
         var participants = [];
+        var displaymode = 'both';
+        var canmanage = false;
+        var pendingaction = null;
         var elements = {
             state: document.getElementById('cdexamsave-live-state'),
             updated: document.getElementById('cdexamsave-updated'),
@@ -71,8 +76,35 @@ define(['core/ajax'], function(Ajax) {
             attention: document.getElementById('cdexamsave-count-attention'),
             review: document.getElementById('cdexamsave-count-review'),
             connected: document.getElementById('cdexamsave-count-connected'),
-            totalincidents: document.getElementById('cdexamsave-count-incidents')
+            totalincidents: document.getElementById('cdexamsave-count-incidents'),
+            dialog: document.getElementById('cdexamsave-control-dialog'),
+            dialogtitle: document.getElementById('cdexamsave-dialog-title'),
+            dialogmessage: document.getElementById('cdexamsave-dialog-message'),
+            dialogicon: document.getElementById('cdexamsave-dialog-icon'),
+            dialogcancel: document.getElementById('cdexamsave-dialog-cancel'),
+            dialogconfirm: document.getElementById('cdexamsave-dialog-confirm'),
+            toast: document.getElementById('cdexamsave-toast')
         };
+
+        function makeElement(tag, className, text) {
+            var node = document.createElement(tag);
+            if (className) {
+                node.className = className;
+            }
+            if (text !== undefined) {
+                node.textContent = text;
+            }
+            return node;
+        }
+
+        function formatDuration(seconds) {
+            var safe = Math.max(0, Number(seconds) || 0);
+            var hours = Math.floor(safe / 3600);
+            var minutes = Math.floor((safe % 3600) / 60);
+            var secs = safe % 60;
+            var base = String(minutes).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+            return hours ? String(hours).padStart(2, '0') + ':' + base : base;
+        }
 
         /**
          * Test one participant against client-side controls.
@@ -105,48 +137,136 @@ define(['core/ajax'], function(Ajax) {
             var visible = participants.filter(isVisible);
             elements.participants.textContent = '';
             if (!visible.length) {
-                emptyRow(
-                    elements.participants,
-                    participants.length ? config.strings.noFilteredAttempts : config.strings.noAttempts,
-                    8
-                );
+                elements.participants.appendChild(makeElement(
+                    'div', 'cdexamsave-empty',
+                    participants.length ? config.strings.noFilteredAttempts : config.strings.noAttempts
+                ));
                 return;
             }
             visible.forEach(function(participant) {
-                var row = document.createElement('tr');
-                row.className = 'cdexamsave-participant-' + participant.status;
-                if (participant.needsreview) {
-                    row.classList.add('cdexamsave-participant-review');
+                var pausedattempt = participant.controlstate === 'paused';
+                var card = makeElement('article', 'cdexamsave-person cdexamsave-person-' + participant.status);
+                card.dataset.attemptid = participant.attemptid;
+                if (pausedattempt) {
+                    card.classList.add('is-paused');
+                    var alertbar = makeElement('div', 'cdexamsave-person-alert', config.strings.attentionDecision);
+                    alertbar.prepend(makeElement('span', '', '!'));
+                    card.appendChild(alertbar);
                 }
-                row.appendChild(cell(participant.fullname, 'font-weight-bold'));
-                row.appendChild(cell(participant.attempt));
 
-                var connection = cell(participant.statustext);
-                var connectionBadge = document.createElement('span');
-                connectionBadge.className = 'cdexamsave-status cdexamsave-status-' + participant.status;
-                connectionBadge.textContent = participant.statustext;
-                connection.textContent = '';
-                connection.appendChild(connectionBadge);
-                row.appendChild(connection);
+                var top = makeElement('div', 'cdexamsave-person-top');
+                var identity = makeElement('div', 'cdexamsave-person-identity');
+                if (displaymode !== 'name') {
+                    var avatar = makeElement('div', 'cdexamsave-avatar');
+                    var image = document.createElement('img');
+                    image.src = participant.pictureurl;
+                    image.alt = '';
+                    avatar.appendChild(image);
+                    avatar.appendChild(makeElement('i'));
+                    identity.appendChild(avatar);
+                }
+                var copy = makeElement('div', 'cdexamsave-person-copy');
+                var name = makeElement('h4', displaymode === 'photo' ? 'sr-only' : '', participant.fullname);
+                var status = makeElement('span', 'cdexamsave-status cdexamsave-status-' + participant.status,
+                    participant.statustext);
+                copy.appendChild(name);
+                copy.appendChild(status);
+                identity.appendChild(copy);
+                top.appendChild(identity);
 
-                row.appendChild(cell(
-                    participant.focustext,
-                    participant.focuslost ? 'font-weight-bold text-danger' : ''
-                ));
+                var progress = makeElement('div', 'cdexamsave-progress');
+                if (participant.progress < 0) {
+                    progress.textContent = '—';
+                } else {
+                    progress.style.setProperty('--cd-progress', participant.progress);
+                    progress.appendChild(makeElement('span', '', participant.progress + '%'));
+                }
+                top.appendChild(progress);
+                card.appendChild(top);
 
-                var review = cell(participant.reviewtext);
-                var reviewBadge = document.createElement('span');
-                reviewBadge.className = 'cdexamsave-review cdexamsave-review-' +
-                    (participant.needsreview ? 'recommended' : 'normal');
-                reviewBadge.textContent = participant.reviewtext;
-                review.textContent = '';
-                review.appendChild(reviewBadge);
-                row.appendChild(review);
+                var details = makeElement('div', 'cdexamsave-person-details');
+                var parttext = config.strings.page + ' ' + participant.currentpage;
+                if (participant.questionlabel) {
+                    parttext += ' · ' + participant.questionlabel;
+                }
+                [
+                    [config.strings.currentPart, parttext],
+                    [config.strings.activeTime, formatDuration(participant.elapsed)],
+                    [config.strings.incidents || 'Incidents', participant.incidentcount],
+                    [config.strings.lastSignal || 'Last signal', participant.lastheartbeattext]
+                ].forEach(function(item) {
+                    var detail = makeElement('div');
+                    detail.appendChild(makeElement('span', '', item[0]));
+                    detail.appendChild(makeElement('strong', '', item[1]));
+                    details.appendChild(detail);
+                });
+                card.appendChild(details);
 
-                row.appendChild(cell(participant.incidentcount));
-                row.appendChild(cell(participant.totaldurationtext));
-                row.appendChild(cell(participant.lastheartbeattext));
-                elements.participants.appendChild(row);
+                if (canmanage && pausedattempt) {
+                    var actions = makeElement('div', 'cdexamsave-person-actions');
+                    var resume = makeElement('button', 'btn btn-primary', '▶ ' + config.strings.resumeAttempt);
+                    resume.type = 'button';
+                    resume.dataset.control = 'resume';
+                    var terminate = makeElement('button', 'btn btn-outline-danger', '■ ' + config.strings.terminateAttempt);
+                    terminate.type = 'button';
+                    terminate.dataset.control = 'terminate';
+                    actions.appendChild(resume);
+                    actions.appendChild(terminate);
+                    card.appendChild(actions);
+                }
+                elements.participants.appendChild(card);
+            });
+        }
+
+        function openControlDialog(button) {
+            var card = button.closest('[data-attemptid]');
+            var attemptid = Number(card.dataset.attemptid);
+            var participant = participants.find(function(item) {
+                return Number(item.attemptid) === attemptid;
+            });
+            if (!participant) {
+                return;
+            }
+            var action = button.dataset.control;
+            pendingaction = {attemptid: attemptid, action: action};
+            var terminate = action === 'terminate';
+            elements.dialogtitle.textContent = terminate ? config.strings.terminateAttempt : config.strings.resumeAttempt;
+            elements.dialogmessage.textContent = participant.fullname + '. ' +
+                (terminate ? config.strings.terminateConfirm : config.strings.resumeConfirm);
+            elements.dialogicon.textContent = terminate ? '■' : '▶';
+            elements.dialogconfirm.textContent = terminate ? config.strings.terminateAttempt : config.strings.resumeAttempt;
+            elements.dialogconfirm.className = 'btn ' + (terminate ? 'btn-danger' : 'btn-primary');
+            elements.dialog.hidden = false;
+            elements.dialogconfirm.focus();
+        }
+
+        function closeControlDialog() {
+            elements.dialog.hidden = true;
+            pendingaction = null;
+        }
+
+        function confirmControl() {
+            if (!pendingaction) {
+                return;
+            }
+            var action = pendingaction;
+            elements.dialogconfirm.disabled = true;
+            Ajax.call([{methodname: CONTROL_METHOD, args: action}])[0].then(function() {
+                closeControlDialog();
+                elements.toast.textContent = config.strings.statusUpdated;
+                elements.toast.hidden = false;
+                window.setTimeout(function() {
+                    elements.toast.hidden = true;
+                }, 2500);
+                return load(true);
+            }).catch(function(error) {
+                var message = error && error.message ? error.message : config.strings.controlError;
+                elements.dialogmessage.textContent = message;
+                elements.error.textContent = message;
+                elements.error.classList.remove('d-none');
+                return null;
+            }).finally(function() {
+                elements.dialogconfirm.disabled = false;
             });
         }
 
@@ -218,6 +338,8 @@ define(['core/ajax'], function(Ajax) {
             elements.totalincidents.textContent = data.summary.totalIncidents;
             elements.updated.textContent = config.strings.lastUpdated.replace('{$a}', data.serverTimeText);
             participants = data.participants || [];
+            displaymode = data.displaymode || 'both';
+            canmanage = data.canmanage;
             renderParticipants();
             notifyNewIncidents(data.incidents || []);
             renderIncidents(data.incidents || []);
@@ -238,10 +360,16 @@ define(['core/ajax'], function(Ajax) {
         /**
          * Fetch one live snapshot through Moodle's AJAX external-service API.
          *
+         * @param {Boolean} force Ignore a manually paused report refresh.
          * @return {Promise}
          */
-        function load() {
-            if (busy || paused || document.visibilityState === 'hidden') {
+        function load(force) {
+            force = Boolean(force);
+            if (busy) {
+                forcedrefreshqueued = forcedrefreshqueued || force;
+                return Promise.resolve();
+            }
+            if ((!force && paused) || document.visibilityState === 'hidden') {
                 schedule(config.refreshMs);
                 return Promise.resolve();
             }
@@ -265,6 +393,10 @@ define(['core/ajax'], function(Ajax) {
                 return null;
             }).finally(function() {
                 busy = false;
+                if (forcedrefreshqueued) {
+                    forcedrefreshqueued = false;
+                    load(true);
+                }
             });
         }
 
@@ -279,7 +411,7 @@ define(['core/ajax'], function(Ajax) {
             if (paused) {
                 window.clearTimeout(timer);
             } else {
-                load();
+                load(true);
             }
         }
 
@@ -308,17 +440,31 @@ define(['core/ajax'], function(Ajax) {
          */
         function start() {
             elements.refresh.addEventListener('click', function() {
-                var waspaused = paused;
-                paused = false;
-                load().finally(function() {
-                    paused = waspaused;
-                }).catch(function() {
+                load(true).catch(function() {
                     return null;
                 });
             });
             elements.pause.addEventListener('click', togglePause);
             elements.search.addEventListener('input', renderParticipants);
             elements.filter.addEventListener('change', renderParticipants);
+            elements.participants.addEventListener('click', function(event) {
+                var button = event.target.closest('[data-control]');
+                if (button) {
+                    openControlDialog(button);
+                }
+            });
+            elements.dialogcancel.addEventListener('click', closeControlDialog);
+            elements.dialogconfirm.addEventListener('click', confirmControl);
+            elements.dialog.addEventListener('click', function(event) {
+                if (event.target === elements.dialog) {
+                    closeControlDialog();
+                }
+            });
+            document.addEventListener('keydown', function(event) {
+                if (event.key === 'Escape' && !elements.dialog.hidden) {
+                    closeControlDialog();
+                }
+            });
             if (window.Notification) {
                 elements.notifications.addEventListener('click', enableNotifications);
                 if (window.Notification.permission === 'granted') {

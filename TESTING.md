@@ -34,3 +34,15 @@ Run the following on a staging copy of the target Moodle site before enabling a 
 ## Load test target
 
 For the default three-second report interval, test at least the largest expected simultaneous cohort. Watch database query time, PHP workers and browser network traffic. Increase the refresh interval to five or ten seconds if many teachers will keep several reports open concurrently.
+# CD ExamFocus Live Control acceptance additions
+
+Before publication, exercise the existing test plan plus these 1.1.0 scenarios on a Moodle 4.5 staging site:
+
+- Start a timed student attempt, change tab beyond the configured grace period and confirm that the full-screen lock appears and the teacher card changes to the red decision state.
+- Wait at least two minutes while paused, resume from the teacher room and confirm that the attempt reloads with the same remaining time (allowing only normal request latency).
+- Pause a second attempt and choose permanent termination; confirm the attempt is submitted, graded normally and cannot be reopened by the student.
+- Verify that a teacher without `quizaccess/cdexamsave:manageattempts` can view the room but sees no control buttons, and that separate-group restrictions are enforced by the server.
+- Exercise photo-only, name-only and combined identification plus progress hidden/shown on desktop and mobile widths.
+- Disable automatic pause and confirm that CD ExamFocus retains its incident-only behaviour.
+- With an attempt paused, pause the teacher room's automatic refresh and choose **Let the student continue**. Confirm that the card refreshes anyway and the student unlocks within approximately two seconds.
+- Repeat the same resume request after the first one succeeds and confirm that the server returns the active state without duplicating the audit decision.

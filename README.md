@@ -9,7 +9,7 @@
 
 # CD ExamFocus
 
-CD ExamFocus is a Moodle quiz access-rule plugin that detects and documents when an in-progress quiz stops being the active browser tab or window. It warns the student on return and gives authorised staff a near-real-time, group-aware report.
+CD ExamFocus is a Moodle quiz access-rule plugin that detects when an in-progress quiz stops being the active browser tab or window. Live Control can immediately pause the attempt and preserve its remaining time while authorised staff decide whether to let the student continue or submit the attempt permanently.
 
 The public brand is **CD ExamFocus**. The stable technical component remains `quizaccess_cdexamsave` so existing installations, upgrades and data remain compatible.
 
@@ -25,8 +25,12 @@ The plugin reports what it can actually observe. **No focus-loss incidents detec
 - Detect hidden tabs, lost window focus and relevant page lifecycle events.
 - Merge overlapping signals and ignore very brief changes with a configurable grace period.
 - Notify the student after returning to the exam.
-- Follow active attempts in a teacher report refreshed every 2–30 seconds.
-- See focus state, connection state, incident count, accumulated time away and a configurable human-review priority.
+- Automatically lock and pause an attempt after confirmed focus loss, with no client-side bypass of the teacher decision.
+- Preserve the exact remaining quiz time while the attempt is paused.
+- Resume or permanently submit a paused attempt through a dedicated staff capability and audited decision.
+- Follow active attempts in a responsive Live Control room refreshed every 2–30 seconds.
+- Identify students by photo, name or both and see current page, estimated progress, active time, focus state and connection state.
+- See incident count, accumulated time away and a configurable human-review priority.
 - Search and filter active attempts so large cohorts can be triaged quickly.
 - Receive optional native browser notifications for new incidents.
 - Export either a per-attempt summary (including zero-incident attempts) or the detailed incident history to CSV.
@@ -37,9 +41,9 @@ The plugin reports what it can actually observe. **No focus-loss incidents detec
 
 ## What CD ExamFocus does not do
 
-CD ExamFocus is a monitoring and deterrence aid, not a locked browser or automatic misconduct detector.
+CD ExamFocus is a monitoring and intervention aid, not a secure-browser replacement or automatic misconduct detector.
 
-- It cannot prevent Alt+Tab or application switching.
+- It cannot prevent the operating-system switch itself; Live Control reacts by pausing the Moodle attempt after the browser reports the focus loss.
 - It cannot identify the destination tab, application or website.
 - It cannot detect another device.
 - It cannot guarantee that AI was not used.
@@ -56,6 +60,8 @@ Every incident requires contextual human review. Do not apply an automatic acade
 - HTTPS strongly recommended in production.
 
 The public release targets Moodle 4.5 and later. The technical component name remains unchanged so existing CDexamSave installations on Moodle 4.5 can upgrade without losing their settings or monitoring data.
+
+For a safe upgrade, existing monitored quizzes keep their previous incident-only behaviour. Edit each quiz and enable **Pause the attempt after focus loss** when the teaching team is ready to use Live Control. Newly configured quizzes default to automatic pause.
 
 ## Installation
 
@@ -88,12 +94,12 @@ For a specific exam:
 1. Edit the quiz.
 2. Open **Extra restrictions on attempts > CD ExamFocus**.
 3. Enable focus monitoring.
-4. Select the grace period and whether the student must acknowledge the return notice.
+4. Select the grace period, automatic pause behaviour, progress visibility and whether the live room shows the student's photo, name or both.
 5. Save the quiz.
 6. Open **CD ExamFocus live report** as an authorised teacher.
 7. Test with a separate student account making a real attempt. Teacher preview attempts are intentionally excluded.
 
-The report requires `quizaccess/cdexamsave:viewreport`. CSV export additionally requires `quizaccess/cdexamsave:exportreport`. Review priority is a configurable workflow aid; it never determines misconduct.
+The report requires `quizaccess/cdexamsave:viewreport`. Resume and permanent termination require `quizaccess/cdexamsave:manageattempts`; CSV export requires `quizaccess/cdexamsave:exportreport`. Review priority is a configurable workflow aid; it never determines misconduct.
 
 ## Security and privacy by design
 
@@ -101,6 +107,7 @@ The report requires `quizaccess/cdexamsave:viewreport`. CSV export additionally 
 - The server verifies attempt ownership, non-preview status, in-progress state and per-quiz activation.
 - Event and page-session UUIDs make writes idempotent.
 - Report and export endpoints enforce context, capabilities and separate-group restrictions.
+- Pause, resume and termination are enforced and audited on the server; the student overlay is only the visible representation of that state.
 - Report cells use `textContent`; browser data is not injected as HTML.
 - CSV export is hardened against spreadsheet-formula injection.
 - No destination URL, browsing history, IP address, clipboard content, keystroke, screenshot, camera, microphone or biometric data is collected.

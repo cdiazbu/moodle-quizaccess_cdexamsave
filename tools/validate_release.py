@@ -19,6 +19,7 @@ REQUIRED = {
     "db/install.xml",
     "db/access.php",
     "db/services.php",
+    "db/upgrade.php",
     "lang/en/quizaccess_cdexamsave.php",
     "amd/src/monitor.js",
     "amd/build/monitor.min.js",
@@ -27,6 +28,9 @@ REQUIRED = {
     "classes/privacy/provider.php",
     "classes/external/record_signal.php",
     "classes/external/get_live_data.php",
+    "classes/external/control_attempt.php",
+    "classes/local/control_service.php",
+    "classes/task/freeze_paused_deadlines.php",
     "pix/icon.png",
     "README.md",
     "tools/build_release.py",
@@ -84,7 +88,7 @@ def main() -> int:
         for path in ROOT.rglob("*")
         if path.is_file() and ".git" not in path.relative_to(ROOT).parts
     ]
-    relative_files = {str(path.relative_to(ROOT)) for path in all_files}
+    relative_files = {path.relative_to(ROOT).as_posix() for path in all_files}
 
     for required in sorted(REQUIRED - relative_files):
         failures.append(f"missing required file: {required}")
@@ -162,8 +166,8 @@ def main() -> int:
         failures.append("version.php does not contain a 10-digit build number")
     if not releasematch:
         failures.append("version.php does not contain a release name")
-    if "$plugin->maturity = MATURITY_STABLE;" not in version:
-        failures.append("version.php is not marked as a stable release")
+    if not re.search(r"\$plugin->maturity\s*=\s*MATURITY_(?:BETA|STABLE);", version):
+        failures.append("version.php must be marked as a beta or stable release")
 
     if buildmatch and releasematch:
         builddate = buildmatch.group(1)[:8]

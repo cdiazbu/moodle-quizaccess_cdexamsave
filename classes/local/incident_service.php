@@ -69,21 +69,28 @@ class incident_service {
         $course = $DB->get_record('course', ['id' => $quiz->course], '*', MUST_EXIST);
         require_login($course, false, $cm);
 
-        if (
-            (int) $attempt->userid !== (int) $USER->id ||
-            !empty($attempt->preview) ||
-            $attempt->state !== 'inprogress'
-        ) {
+        if ((int) $attempt->userid !== (int) $USER->id || !empty($attempt->preview)) {
+            throw new \moodle_exception('attemptnotmonitorable', 'quizaccess_cdexamsave');
+        }
+        $config = $DB->get_record('quizaccess_cdexamsave', ['quizid' => $quiz->id, 'enabled' => 1]);
+        if (!$config) {
+            throw new \moodle_exception('monitoringdisabled', 'quizaccess_cdexamsave');
+        }
+        $existingsession = $DB->get_record('quizaccess_cdexamsave_sess', ['attemptid' => $attemptid]);
+        if ($attempt->state !== 'inprogress') {
+            if ($existingsession && $existingsession->controlstate === control_service::TERMINATED) {
+                return control_service::client_state($existingsession, $cm);
+            }
             throw new \moodle_exception('attemptnotmonitorable', 'quizaccess_cdexamsave');
         }
         $duration = min($duration, max(0, time() - (int) $attempt->timestart));
-        if (!$DB->record_exists('quizaccess_cdexamsave', ['quizid' => $quiz->id, 'enabled' => 1])) {
-            throw new \moodle_exception('monitoringdisabled', 'quizaccess_cdexamsave');
-        }
 
         $now = time();
         $transaction = $DB->start_delegated_transaction();
         $session = self::ensure_session($attempt, $pagesessionid, $now);
+        $session->currentpage = max(0, (int) ($payload['page'] ?? 0));
+        $session->progress = min(100, max(0, (int) ($payload['progress'] ?? 0)));
+        $session->questionlabel = clean_param((string) ($payload['questionlabel'] ?? ''), PARAM_NOTAGS);
         $updatesession = $action === 'init' || $session->pagesessionid === $pagesessionid;
 
         if ($action === 'init') {
@@ -93,7 +100,7 @@ class incident_service {
                 $session->lostsince = 0;
             }
             $session->pagesessionid = $pagesessionid;
-        } else if ($action === 'lost') {
+        } elseif ($action === 'lost') {
             $event = self::record_loss(
                 $attempt,
                 $pagesessionid,
@@ -108,7 +115,10 @@ class incident_service {
                 $session->focuslost = 1;
                 $session->lostsince = (int) $event->timestart;
             }
-        } else if ($action === 'returned') {
+            if (!empty($config->autopause)) {
+                control_service::pause($attempt, $session, $reason, $now);
+            }
+        } elseif ($action === 'returned') {
             self::record_return(
                 $attempt,
                 $pagesessionid,
@@ -130,12 +140,11 @@ class incident_service {
             $session->timemodified = $now;
             $DB->update_record('quizaccess_cdexamsave_sess', $session);
         }
+        if ($session->controlstate === control_service::PAUSED) {
+            control_service::freeze_deadline($attempt, $session, $now);
+        }
         $transaction->allow_commit();
-
-        return [
-            'accepted' => true,
-            'servertime' => $now,
-        ];
+        return control_service::client_state($session, $cm);
     }
 
     /**
@@ -163,6 +172,14 @@ class incident_service {
             'focuslost' => 0,
             'lostsince' => 0,
             'lastheartbeat' => $now,
+            'controlstate' => control_service::ACTIVE,
+            'pausedat' => 0,
+            'pausedseconds' => 0,
+            'remainingseconds' => 0,
+            'decisionby' => 0,
+            'currentpage' => 0,
+            'progress' => 0,
+            'questionlabel' => null,
             'timecreated' => $now,
             'timemodified' => $now,
         ];

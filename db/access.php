@@ -46,4 +46,14 @@ $capabilities = [
         ],
         'clonepermissionsfrom' => 'mod/quiz:viewreports',
     ],
+    'quizaccess/cdexamsave:manageattempts' => [
+        'riskbitmask' => RISK_DATALOSS,
+        'captype' => 'write',
+        'contextlevel' => CONTEXT_MODULE,
+        'archetypes' => [
+            'editingteacher' => CAP_ALLOW,
+            'manager' => CAP_ALLOW,
+        ],
+        'clonepermissionsfrom' => 'mod/quiz:manage',
+    ],
 ];

@@ -86,6 +86,23 @@ class quizaccess_cdexamsave extends \mod_quiz\local\access_rule_base {
         $mform->addHelpButton('cdexamsavegraceperiodms', 'graceperiod', 'quizaccess_cdexamsave');
         $mform->setDefault('cdexamsavegraceperiodms', 1000);
         $mform->disabledIf('cdexamsavegraceperiodms', 'cdexamsaveenabled', 'eq', 0);
+
+        $mform->addElement('selectyesno', 'cdexamsaveautopause', get_string('autopause', 'quizaccess_cdexamsave'));
+        $mform->addHelpButton('cdexamsaveautopause', 'autopause', 'quizaccess_cdexamsave');
+        $mform->setDefault('cdexamsaveautopause', 1);
+        $mform->disabledIf('cdexamsaveautopause', 'cdexamsaveenabled', 'eq', 0);
+
+        $mform->addElement('select', 'cdexamsavedisplaymode', get_string('displaymode', 'quizaccess_cdexamsave'), [
+            'photo' => get_string('displayphoto', 'quizaccess_cdexamsave'),
+            'name' => get_string('displayname', 'quizaccess_cdexamsave'),
+            'both' => get_string('displayboth', 'quizaccess_cdexamsave'),
+        ]);
+        $mform->setDefault('cdexamsavedisplaymode', 'both');
+        $mform->disabledIf('cdexamsavedisplaymode', 'cdexamsaveenabled', 'eq', 0);
+
+        $mform->addElement('selectyesno', 'cdexamsaveshowprogress', get_string('showprogress', 'quizaccess_cdexamsave'));
+        $mform->setDefault('cdexamsaveshowprogress', 1);
+        $mform->disabledIf('cdexamsaveshowprogress', 'cdexamsaveenabled', 'eq', 0);
     }
 
     /**
@@ -133,6 +150,10 @@ class quizaccess_cdexamsave extends \mod_quiz\local\access_rule_base {
         $record->enabled = 1;
         $record->warnstudent = empty($quiz->cdexamsavewarnstudent) ? 0 : 1;
         $record->graceperiodms = (int) ($quiz->cdexamsavegraceperiodms ?? 1000);
+        $record->autopause = empty($quiz->cdexamsaveautopause) ? 0 : 1;
+        $record->displaymode = in_array(($quiz->cdexamsavedisplaymode ?? 'both'), ['photo', 'name', 'both'], true)
+            ? $quiz->cdexamsavedisplaymode : 'both';
+        $record->showprogress = empty($quiz->cdexamsaveshowprogress) ? 0 : 1;
         $record->timemodified = $now;
 
         if (empty($record->id)) {
@@ -151,9 +172,10 @@ class quizaccess_cdexamsave extends \mod_quiz\local\access_rule_base {
      */
     public static function delete_settings($quiz) {
         global $DB;
-        $DB->delete_records('quizaccess_cdexamsave', ['quizid' => $quiz->id]);
         $DB->delete_records('quizaccess_cdexamsave_evt', ['quizid' => $quiz->id]);
         $DB->delete_records('quizaccess_cdexamsave_sess', ['quizid' => $quiz->id]);
+        $DB->delete_records('quizaccess_cdexamsave_ctl', ['quizid' => $quiz->id]);
+        $DB->delete_records('quizaccess_cdexamsave', ['quizid' => $quiz->id]);
     }
 
     /**
@@ -166,7 +188,10 @@ class quizaccess_cdexamsave extends \mod_quiz\local\access_rule_base {
         return [
             'cds.enabled AS cdexamsaveenabled, ' .
                 'cds.warnstudent AS cdexamsavewarnstudent, ' .
-                'cds.graceperiodms AS cdexamsavegraceperiodms',
+                'cds.graceperiodms AS cdexamsavegraceperiodms, ' .
+                'cds.autopause AS cdexamsaveautopause, ' .
+                'cds.displaymode AS cdexamsavedisplaymode, ' .
+                'cds.showprogress AS cdexamsaveshowprogress',
             'LEFT JOIN {quizaccess_cdexamsave} cds ON cds.quizid = quiz.id',
             [],
         ];
@@ -205,15 +230,61 @@ class quizaccess_cdexamsave extends \mod_quiz\local\access_rule_base {
             'gracePeriodMs' => (int) $this->quiz->cdexamsavegraceperiodms,
             'heartbeatMs' => $heartbeat * 1000,
             'warnStudent' => !empty($this->quiz->cdexamsavewarnstudent),
+            'autoPause' => !empty($this->quiz->cdexamsaveautopause),
+            'quizUrl' => (new moodle_url('/mod/quiz/view.php', ['id' => $cm->id]))->out(false),
             'strings' => [
                 'badge' => get_string('monitoringbadge', 'quizaccess_cdexamsave'),
                 'warningTitle' => get_string('studentwarningtitle', 'quizaccess_cdexamsave'),
                 'warningText' => get_string('studentwarningtext', 'quizaccess_cdexamsave'),
                 'continue' => get_string('continueattempt', 'quizaccess_cdexamsave'),
                 'duration' => get_string('studentwarningduration', 'quizaccess_cdexamsave'),
+                'pausedTitle' => get_string('attemptpausedtitle', 'quizaccess_cdexamsave'),
+                'pausedText' => get_string('attemptpausedtext', 'quizaccess_cdexamsave'),
+                'waiting' => get_string('waitingdecision', 'quizaccess_cdexamsave'),
+                'resumed' => get_string('attemptresumed', 'quizaccess_cdexamsave'),
+                'terminated' => get_string('attemptterminated', 'quizaccess_cdexamsave'),
             ],
         ];
         $page->requires->js_call_amd('quizaccess_cdexamsave/monitor', 'init', [$config]);
+    }
+
+    /** Replace the standard timelimit calculation so paused time is not consumed. */
+    public function get_superceded_rules() {
+        return ['timelimit'];
+    }
+
+    /** Return the server-authoritative deadline for this attempt. */
+    public function end_time($attempt) {
+        return \quizaccess_cdexamsave\local\control_service::get_end_time($attempt, $this->quiz);
+    }
+
+    /** Keep Moodle's timer display aligned with the frozen deadline. */
+    public function time_left_display($attempt, $timenow) {
+        $endtime = $this->end_time($attempt);
+        return $endtime === false ? false : $endtime - $timenow;
+    }
+
+    /** Block server-side answer processing while a teacher decision is pending. */
+    public function prevent_access() {
+        global $DB, $USER;
+        $sql = "SELECT s.controlstate
+                  FROM {quizaccess_cdexamsave_sess} s
+                  JOIN {quiz_attempts} qa ON qa.id = s.attemptid
+                 WHERE s.quizid = :quizid
+                   AND s.userid = :userid
+                   AND qa.state IN ('inprogress', 'overdue')
+              ORDER BY qa.id DESC";
+        $state = $DB->get_field_sql($sql, [
+            'quizid' => $this->quiz->id,
+            'userid' => $USER->id,
+        ], IGNORE_MULTIPLE);
+        if ($state === \quizaccess_cdexamsave\local\control_service::PAUSED) {
+            return get_string('attemptpausedtext', 'quizaccess_cdexamsave');
+        }
+        if ($state === \quizaccess_cdexamsave\local\control_service::TERMINATED) {
+            return get_string('attemptterminated', 'quizaccess_cdexamsave');
+        }
+        return false;
     }
 
     /**

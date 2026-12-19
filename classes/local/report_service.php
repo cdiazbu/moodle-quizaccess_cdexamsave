@@ -70,12 +70,15 @@ class report_service {
      * @return array
      */
     public static function get_live_data(\stdClass $cm, int $groupid = 0): array {
-        global $DB;
+        global $DB, $PAGE;
 
         $context = \context_module::instance($cm->id);
         require_capability('quizaccess/cdexamsave:viewreport', $context);
         $alloweduserids = self::get_allowed_userids($cm, $context, $groupid);
         $now = time();
+        $quizconfig = $DB->get_record('quizaccess_cdexamsave', ['quizid' => $cm->instance]);
+        $displaymode = $quizconfig->displaymode ?? 'both';
+        $showprogress = !empty($quizconfig->showprogress);
 
         [$userwhere, $userparams] = self::user_filter_sql('qa.userid', $alloweduserids, 'activeuser');
         $params = array_merge([
@@ -84,7 +87,7 @@ class report_service {
         ], $userparams);
         $sql = "SELECT qa.id AS attemptid, qa.userid, qa.attempt, qa.timestart,
                        u.firstname, u.lastname, u.firstnamephonetic, u.lastnamephonetic,
-                       u.middlename, u.alternatename
+                       u.middlename, u.alternatename, u.picture, u.imagealt, u.email
                   FROM {quiz_attempts} qa
                   JOIN {user} u ON u.id = qa.userid
                  WHERE qa.quiz = :quizid
@@ -137,15 +140,16 @@ class report_service {
             $attemptid = (int) $attempt->attemptid;
             $session = $sessions[$attemptid] ?? null;
             $aggregate = $aggregates[$attemptid] ?? null;
-            $focuslost = $session && !empty($session->focuslost);
+            $controlstate = $session->controlstate ?? control_service::ACTIVE;
+            $focuslost = $session && (!empty($session->focuslost) || $controlstate === control_service::PAUSED);
             $lastheartbeat = $session ? (int) $session->lastheartbeat : 0;
 
-            if ($focuslost) {
+            if ($controlstate === control_service::PAUSED || $focuslost) {
                 $status = 'attention';
                 $attentioncount++;
-            } else if (!$session) {
+            } elseif (!$session) {
                 $status = 'notstarted';
-            } else if (($now - $lastheartbeat) > $staleseconds) {
+            } elseif (($now - $lastheartbeat) > $staleseconds) {
                 $status = 'disconnected';
             } else {
                 $status = 'connected';
@@ -166,6 +170,12 @@ class report_service {
             if ($needsreview) {
                 $reviewcount++;
             }
+            $pictureuser = clone $attempt;
+            $pictureuser->id = (int) $attempt->userid;
+            $picture = new \user_picture($pictureuser);
+            $picture->size = 100;
+            $pausedcurrent = $controlstate === control_service::PAUSED && !empty($session->pausedat)
+                ? max(0, $now - (int) $session->pausedat) : 0;
             $participantrows[] = [
                 'attemptid' => $attemptid,
                 'userid' => (int) $attempt->userid,
@@ -184,6 +194,12 @@ class report_service {
                 'attemptstartedtext' => userdate((int) $attempt->timestart),
                 'needsreview' => $needsreview,
                 'reviewtext' => get_string($needsreview ? 'reviewrecommended' : 'reviewnotneeded', 'quizaccess_cdexamsave'),
+                'pictureurl' => $picture->get_url($PAGE)->out(false),
+                'controlstate' => $controlstate,
+                'progress' => $showprogress ? (int) ($session->progress ?? 0) : -1,
+                'currentpage' => (int) ($session->currentpage ?? 0) + 1,
+                'questionlabel' => $session->questionlabel ?? '',
+                'elapsed' => max(0, $now - (int) $attempt->timestart - (int) ($session->pausedseconds ?? 0) - $pausedcurrent),
             ];
         }
 
@@ -201,6 +217,8 @@ class report_service {
         return [
             'servertime' => $now,
             'serverTimeText' => userdate($now, get_string('strftimetime', 'langconfig')),
+            'displaymode' => $displaymode,
+            'canmanage' => has_capability('quizaccess/cdexamsave:manageattempts', $context),
             'summary' => [
                 'activeAttempts' => count($participantrows),
                 'attentionNow' => $attentioncount,
@@ -211,6 +229,12 @@ class report_service {
             'participants' => $participantrows,
             'incidents' => $recentincidents,
         ];
+    }
+
+    /** Check whether the current teacher may act on a participant under separate-group rules. */
+    public static function can_view_user(\stdClass $cm, \context_module $context, int $userid): bool {
+        $allowed = self::get_allowed_userids($cm, $context, 0);
+        return $allowed === null || in_array($userid, $allowed, true);
     }
 
     /**

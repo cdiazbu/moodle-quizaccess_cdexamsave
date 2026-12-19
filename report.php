@@ -38,7 +38,7 @@ $PAGE->set_url($url);
 $PAGE->set_context($context);
 $PAGE->set_course($course);
 $PAGE->set_cm($cm);
-$PAGE->set_pagelayout('report');
+$PAGE->set_pagelayout('incourse');
 $PAGE->set_title(get_string('reportfor', 'quizaccess_cdexamsave', format_string($quiz->name)));
 $PAGE->set_heading(format_string($course->fullname));
 
@@ -77,12 +77,34 @@ $PAGE->requires->js_call_amd('quizaccess_cdexamsave/live_report', 'init', [[
         'noFilteredAttempts' => get_string('nofilteredattempts', 'quizaccess_cdexamsave'),
         'noIncidents' => get_string('noincidents', 'quizaccess_cdexamsave'),
         'pollError' => get_string('pollerror', 'quizaccess_cdexamsave'),
+        'resumeAttempt' => get_string('resumeattempt', 'quizaccess_cdexamsave'),
+        'terminateAttempt' => get_string('terminateattempt', 'quizaccess_cdexamsave'),
+        'resumeConfirm' => get_string('resumeconfirm', 'quizaccess_cdexamsave'),
+        'terminateConfirm' => get_string('terminateconfirm', 'quizaccess_cdexamsave'),
+        'cancel' => get_string('cancel'),
+        'controlError' => get_string('controlerror', 'quizaccess_cdexamsave'),
+        'currentPart' => get_string('currentpart', 'quizaccess_cdexamsave'),
+        'activeTime' => get_string('activetime', 'quizaccess_cdexamsave'),
+        'attentionDecision' => get_string('attentiondecision', 'quizaccess_cdexamsave'),
+        'incidents' => get_string('incidentcount', 'quizaccess_cdexamsave'),
+        'lastSignal' => get_string('lastheartbeat', 'quizaccess_cdexamsave'),
+        'page' => get_string('page'),
+        'statusUpdated' => get_string('statusupdated', 'quizaccess_cdexamsave'),
     ],
 ]]);
 
 echo $OUTPUT->header();
-echo $OUTPUT->heading(get_string('livereport', 'quizaccess_cdexamsave'));
-echo html_writer::tag('p', get_string('reportintro', 'quizaccess_cdexamsave'), ['class' => 'lead']);
+echo html_writer::start_tag('header', ['class' => 'cdexamsave-hero']);
+echo html_writer::start_div('cdexamsave-hero-copy');
+echo html_writer::tag('span', get_string('live', 'quizaccess_cdexamsave'), ['class' => 'cdexamsave-hero-live']);
+echo html_writer::tag('p', get_string('livereport', 'quizaccess_cdexamsave'), ['class' => 'cdexamsave-eyebrow']);
+echo html_writer::tag('h1', format_string($quiz->name));
+echo html_writer::tag('p', get_string('reportintro', 'quizaccess_cdexamsave'));
+echo html_writer::end_div();
+echo html_writer::link(new moodle_url('/mod/quiz/view.php', ['id' => $cm->id]), '← ' . get_string('backtoquiz', 'quizaccess_cdexamsave'), [
+    'class' => 'cdexamsave-hero-back',
+]);
+echo html_writer::end_tag('header');
 
 if (!$DB->record_exists('quizaccess_cdexamsave', ['quizid' => $quiz->id, 'enabled' => 1])) {
     echo $OUTPUT->notification(get_string('reportdisabled', 'quizaccess_cdexamsave'), 'warning');
@@ -180,29 +202,10 @@ echo html_writer::select([
     'class' => 'custom-select',
 ]);
 echo html_writer::end_div();
-echo html_writer::start_div('table-responsive');
-echo html_writer::start_tag('table', ['class' => 'table table-striped cdexamsave-table']);
-echo html_writer::start_tag('thead');
-echo html_writer::start_tag('tr');
-foreach (
-    [
-        'student',
-        'attempt',
-        'connection',
-        'focusstate',
-        'reviewpriority',
-        'incidentcount',
-        'totaltimeaway',
-        'lastheartbeat',
-    ] as $key
-) {
-    echo html_writer::tag('th', get_string($key, 'quizaccess_cdexamsave'), ['scope' => 'col']);
-}
-echo html_writer::end_tag('tr');
-echo html_writer::end_tag('thead');
-echo html_writer::tag('tbody', '', ['id' => 'cdexamsave-participants-body']);
-echo html_writer::end_tag('table');
-echo html_writer::end_div();
+echo html_writer::div('', 'cdexamsave-participant-grid', [
+    'id' => 'cdexamsave-participants-body',
+    'aria-live' => 'polite',
+]);
 
 echo html_writer::tag('h3', get_string('recentincidents', 'quizaccess_cdexamsave'), ['class' => 'mt-4']);
 echo html_writer::start_div('table-responsive');
@@ -220,6 +223,27 @@ echo html_writer::end_div();
 
 echo html_writer::div(get_string('reviewdisclaimer', 'quizaccess_cdexamsave'), 'alert alert-info mt-4');
 echo html_writer::div(get_string('privacywarning', 'quizaccess_cdexamsave'), 'alert alert-light mt-4');
+echo html_writer::start_div('cdexamsave-dialog-backdrop', ['id' => 'cdexamsave-control-dialog', 'hidden' => 'hidden']);
+echo html_writer::start_tag('section', [
+    'class' => 'cdexamsave-dialog',
+    'role' => 'alertdialog',
+    'aria-modal' => 'true',
+    'aria-labelledby' => 'cdexamsave-dialog-title',
+]);
+echo html_writer::tag('div', '!', ['class' => 'cdexamsave-dialog-icon', 'id' => 'cdexamsave-dialog-icon']);
+echo html_writer::tag('h2', '', ['id' => 'cdexamsave-dialog-title']);
+echo html_writer::tag('p', '', ['id' => 'cdexamsave-dialog-message']);
+echo html_writer::start_div('cdexamsave-dialog-actions');
+echo html_writer::tag('button', get_string('cancel'), [
+    'type' => 'button', 'class' => 'btn btn-light', 'id' => 'cdexamsave-dialog-cancel',
+]);
+echo html_writer::tag('button', '', [
+    'type' => 'button', 'class' => 'btn btn-primary', 'id' => 'cdexamsave-dialog-confirm',
+]);
+echo html_writer::end_div();
+echo html_writer::end_tag('section');
+echo html_writer::end_div();
+echo html_writer::div('', 'cdexamsave-toast', ['id' => 'cdexamsave-toast', 'hidden' => 'hidden', 'role' => 'status']);
 echo html_writer::tag('noscript', get_string('noscript', 'quizaccess_cdexamsave'), ['class' => 'alert alert-warning']);
 echo html_writer::end_div();
 echo $OUTPUT->footer();

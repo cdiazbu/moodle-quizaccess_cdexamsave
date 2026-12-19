@@ -1,5 +1,29 @@
 # Change log
 
+## 1.1.2 — 2026-08-23
+
+- Reduced the Live Control hero, toolbar and summary-card footprint to expose more of the classroom at once.
+- Compacted student avatars, progress rings, metrics and spacing without removing any monitoring information or teacher action.
+- Prevented normal student cards from stretching to the height of a neighbouring paused-attempt card.
+- Added a four-column participant layout for very wide classroom displays while preserving responsive mobile behaviour.
+
+## 1.1.1 — 2026-08-23
+
+- Fixed teacher resume feedback when automatic report refresh was paused or another live request was already in progress.
+- Reduced the student's paused-state synchronisation delay from the normal heartbeat interval to approximately 1.5 seconds.
+- Made resume and termination requests idempotent so a safe network retry returns the current server state instead of failing.
+- Added the Moodle server error to the confirmation dialog when an action is rejected, making permission or state problems diagnosable.
+
+## 1.1.0 — 2026-08-23
+
+- Added the Live Control room with student photos, names, current quiz page, estimated progress and active-time indicators.
+- Added server-authoritative automatic pause after a confirmed focus-loss incident, including timer preservation while a teacher decides.
+- Added capability- and group-aware teacher actions to resume an attempt or submit it permanently, with a dedicated control audit trail.
+- Added a high-visibility student lock screen and a responsive card-based teacher experience designed for classroom projection and large cohorts.
+- Added safe database upgrade, backup/restore fields, Privacy API coverage and scheduled cleanup for control records.
+- Existing monitored quizzes retain incident-only behaviour after upgrade until automatic pause is explicitly enabled.
+- Added forward-compatible attempt submission for Moodle's evolving quiz API while retaining the Moodle 4.5 implementation.
+
 ## 1.0.4 — 2026-08-22
 
 - Refreshed the stable release metadata and Moodle build number for the 22 August 2026 Marketplace publication.

@@ -209,3 +209,828 @@
         scroll-behavior: auto;
     }
 }
+
+/* Live Control room — visual system. */
+.path-mod-quiz .cdexamsave-hero,
+.cdexamsave-report {
+    --cd-navy: #07152d;
+    --cd-navy-soft: #10264a;
+    --cd-blue: #2f6bff;
+    --cd-cyan: #42d9e8;
+    --cd-green: #20c997;
+    --cd-amber: #f4b740;
+    --cd-red: #ef4056;
+    --cd-ink: #12213d;
+    --cd-muted: #68758b;
+    --cd-line: #dfe5ef;
+    --cd-surface: #fff;
+    --cd-canvas: #f4f7fb;
+}
+
+.path-mod-quiz .cdexamsave-hero {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 2rem;
+    margin: 0 0 -2.75rem;
+    padding: 2.6rem 2.75rem 5.7rem;
+    border-radius: 1.5rem;
+    background:
+        radial-gradient(circle at 85% 15%, rgba(66, 217, 232, .28), transparent 26%),
+        radial-gradient(circle at 48% 120%, rgba(47, 107, 255, .38), transparent 42%),
+        linear-gradient(135deg, var(--cd-navy) 0%, #0b2144 58%, #0b3454 100%);
+    color: #fff;
+    box-shadow: 0 1.2rem 3rem rgba(7, 21, 45, .22);
+}
+
+.path-mod-quiz .cdexamsave-hero::after {
+    position: absolute;
+    right: -4rem;
+    bottom: -8rem;
+    width: 22rem;
+    height: 22rem;
+    border: 1px solid rgba(255, 255, 255, .12);
+    border-radius: 50%;
+    box-shadow: 0 0 0 3rem rgba(255, 255, 255, .03), 0 0 0 6rem rgba(255, 255, 255, .025);
+    content: '';
+}
+
+.cdexamsave-hero-copy {
+    position: relative;
+    z-index: 1;
+    max-width: 48rem;
+}
+
+.cdexamsave-hero h1 {
+    margin: .15rem 0 .6rem;
+    color: #fff;
+    font-size: clamp(2rem, 4vw, 3.25rem);
+    font-weight: 800;
+    letter-spacing: -.045em;
+    line-height: 1.05;
+}
+
+.cdexamsave-hero p {
+    max-width: 44rem;
+    margin: 0;
+    color: rgba(255, 255, 255, .74);
+    font-size: 1.02rem;
+}
+
+.cdexamsave-hero .cdexamsave-eyebrow {
+    margin-bottom: .4rem;
+    color: var(--cd-cyan);
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+}
+
+.cdexamsave-hero-live {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    margin-bottom: 1rem;
+    padding: .42rem .75rem;
+    border: 1px solid rgba(255, 255, 255, .2);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .1);
+    font-size: .78rem;
+    font-weight: 700;
+    backdrop-filter: blur(10px);
+}
+
+.cdexamsave-hero-live::before {
+    width: .52rem;
+    height: .52rem;
+    border-radius: 50%;
+    background: #55efbd;
+    box-shadow: 0 0 0 .3rem rgba(85, 239, 189, .14);
+    content: '';
+    animation: cdexamsave-pulse 2s ease-out infinite;
+}
+
+.cdexamsave-hero-back {
+    position: relative;
+    z-index: 2;
+    flex: 0 0 auto;
+    padding: .68rem 1rem;
+    border: 1px solid rgba(255, 255, 255, .2);
+    border-radius: .75rem;
+    color: #fff;
+    font-size: .86rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background .2s ease, transform .2s ease;
+}
+
+.cdexamsave-hero-back:hover {
+    background: rgba(255, 255, 255, .12);
+    color: #fff;
+    text-decoration: none;
+    transform: translateY(-1px);
+}
+
+.cdexamsave-report {
+    position: relative;
+    padding: 0 .35rem 2rem;
+    color: var(--cd-ink);
+}
+
+.cdexamsave-report h3 {
+    margin-bottom: 1rem;
+    color: var(--cd-ink);
+    font-weight: 800;
+    letter-spacing: -.025em;
+}
+
+.cdexamsave-report .cdexamsave-toolbar {
+    position: relative;
+    z-index: 3;
+    margin: 0 1rem 1.2rem;
+    padding: .75rem .85rem;
+    border: 1px solid rgba(223, 229, 239, .85);
+    border-radius: 1rem;
+    background: rgba(255, 255, 255, .96);
+    box-shadow: 0 .75rem 2rem rgba(19, 44, 80, .11);
+    backdrop-filter: blur(14px);
+}
+
+.cdexamsave-toolbar-actions .btn {
+    border-radius: .65rem;
+    font-size: .82rem;
+    font-weight: 700;
+}
+
+.cdexamsave-live-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: .4rem .7rem;
+    background: #dcfaef;
+    color: #087653;
+}
+
+.cdexamsave-live-pill::before {
+    box-shadow: 0 0 0 .22rem rgba(32, 201, 151, .14);
+}
+
+.cdexamsave-summary {
+    position: relative;
+    z-index: 2;
+    gap: .8rem;
+    margin: 0 1rem 2rem;
+}
+
+.cdexamsave-summary .cdexamsave-card {
+    position: relative;
+    overflow: hidden;
+    min-height: 7.4rem;
+    padding: 1.1rem;
+    border: 1px solid var(--cd-line);
+    border-radius: 1rem;
+    background: var(--cd-surface);
+    box-shadow: 0 .45rem 1.4rem rgba(25, 48, 82, .07);
+}
+
+.cdexamsave-summary .cdexamsave-card::after {
+    position: absolute;
+    right: -.7rem;
+    bottom: -.95rem;
+    width: 4.25rem;
+    height: 4.25rem;
+    border-radius: 50%;
+    background: rgba(47, 107, 255, .07);
+    content: '';
+}
+
+.cdexamsave-summary .cdexamsave-card-attention {
+    border-color: rgba(239, 64, 86, .32);
+    background: linear-gradient(145deg, #fff, #fff5f6);
+}
+
+.cdexamsave-summary .cdexamsave-card-attention::after {
+    background: rgba(239, 64, 86, .1);
+}
+
+.cdexamsave-summary .cdexamsave-card-review {
+    border-color: rgba(244, 183, 64, .38);
+    background: linear-gradient(145deg, #fff, #fffaf0);
+}
+
+.cdexamsave-card-value {
+    color: var(--cd-ink);
+    font-size: 2.35rem;
+    font-weight: 800;
+    letter-spacing: -.05em;
+}
+
+.cdexamsave-card-label {
+    position: relative;
+    z-index: 1;
+    color: var(--cd-muted);
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .025em;
+    text-transform: uppercase;
+}
+
+.cdexamsave-filters {
+    margin-bottom: 1.25rem;
+}
+
+.cdexamsave-filters .form-control,
+.cdexamsave-filters .custom-select {
+    height: 2.8rem;
+    border-color: var(--cd-line);
+    border-radius: .8rem;
+    background-color: #fff;
+    box-shadow: 0 .25rem .8rem rgba(25, 48, 82, .04);
+}
+
+.cdexamsave-participant-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.cdexamsave-person {
+    position: relative;
+    overflow: hidden;
+    min-width: 0;
+    border: 1px solid var(--cd-line);
+    border-radius: 1.15rem;
+    background: #fff;
+    box-shadow: 0 .55rem 1.6rem rgba(25, 48, 82, .075);
+    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+
+.cdexamsave-person:hover {
+    box-shadow: 0 .85rem 2.2rem rgba(25, 48, 82, .12);
+    transform: translateY(-2px);
+}
+
+.cdexamsave-person.is-paused {
+    border: 2px solid var(--cd-red);
+    background: linear-gradient(160deg, #fff 55%, #fff4f6 100%);
+    box-shadow: 0 0 0 .35rem rgba(239, 64, 86, .1), 0 1rem 2.5rem rgba(178, 34, 58, .18);
+    animation: cdexamsave-alert-glow 1.8s ease-in-out infinite;
+}
+
+.cdexamsave-person-alert {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .62rem .85rem;
+    background: linear-gradient(90deg, #d91f3d, var(--cd-red));
+    color: #fff;
+    font-size: .68rem;
+    font-weight: 850;
+    letter-spacing: .07em;
+}
+
+.cdexamsave-person-alert span {
+    display: inline-grid;
+    width: 1.25rem;
+    height: 1.25rem;
+    place-items: center;
+    border-radius: 50%;
+    background: #fff;
+    color: #d91f3d;
+    font-weight: 900;
+}
+
+.cdexamsave-person-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    padding: 1rem 1rem .8rem;
+}
+
+.cdexamsave-person-identity {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    gap: .75rem;
+}
+
+.cdexamsave-avatar {
+    position: relative;
+    flex: 0 0 3.25rem;
+    width: 3.25rem;
+    height: 3.25rem;
+}
+
+.cdexamsave-avatar img {
+    width: 100%;
+    height: 100%;
+    border: 3px solid #fff;
+    border-radius: .92rem;
+    object-fit: cover;
+    box-shadow: 0 .25rem .7rem rgba(25, 48, 82, .18);
+}
+
+.cdexamsave-avatar i {
+    position: absolute;
+    right: -.08rem;
+    bottom: -.08rem;
+    width: .85rem;
+    height: .85rem;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: var(--cd-green);
+}
+
+.cdexamsave-person-attention .cdexamsave-avatar i,
+.cdexamsave-person.is-paused .cdexamsave-avatar i {
+    background: var(--cd-red);
+}
+
+.cdexamsave-person-disconnected .cdexamsave-avatar i {
+    background: var(--cd-amber);
+}
+
+.cdexamsave-person-copy {
+    min-width: 0;
+}
+
+.cdexamsave-person-copy h4 {
+    overflow: hidden;
+    margin: 0 0 .35rem;
+    color: var(--cd-ink);
+    font-size: 1rem;
+    font-weight: 800;
+    line-height: 1.15;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cdexamsave-status {
+    padding: .28rem .52rem;
+    font-size: .64rem;
+    letter-spacing: .02em;
+}
+
+.cdexamsave-progress {
+    --cd-progress: 0;
+    display: grid;
+    flex: 0 0 3.25rem;
+    width: 3.25rem;
+    height: 3.25rem;
+    place-items: center;
+    border-radius: 50%;
+    background: conic-gradient(var(--cd-blue) calc(var(--cd-progress) * 1%), #e8edf5 0);
+}
+
+.cdexamsave-progress::before {
+    grid-area: 1 / 1;
+    width: 2.45rem;
+    height: 2.45rem;
+    border-radius: 50%;
+    background: #fff;
+    content: '';
+}
+
+.cdexamsave-progress span {
+    z-index: 1;
+    grid-area: 1 / 1;
+    color: var(--cd-ink);
+    font-size: .7rem;
+    font-weight: 850;
+}
+
+.cdexamsave-person.is-paused .cdexamsave-progress {
+    background: conic-gradient(var(--cd-red) calc(var(--cd-progress) * 1%), #f7dce1 0);
+}
+
+.cdexamsave-person-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0 1rem 1rem;
+    border: 1px solid #e8edf4;
+    border-radius: .8rem;
+    background: var(--cd-canvas);
+}
+
+.cdexamsave-person-details > div {
+    min-width: 0;
+    padding: .68rem .72rem;
+}
+
+.cdexamsave-person-details > div:nth-child(odd) {
+    border-right: 1px solid #e1e7f0;
+}
+
+.cdexamsave-person-details > div:nth-child(-n + 2) {
+    border-bottom: 1px solid #e1e7f0;
+}
+
+.cdexamsave-person-details span,
+.cdexamsave-person-details strong {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cdexamsave-person-details span {
+    margin-bottom: .18rem;
+    color: var(--cd-muted);
+    font-size: .62rem;
+    font-weight: 700;
+    letter-spacing: .035em;
+    text-transform: uppercase;
+}
+
+.cdexamsave-person-details strong {
+    color: var(--cd-ink);
+    font-size: .82rem;
+}
+
+.cdexamsave-person-actions {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: .55rem;
+    padding: 0 1rem 1rem;
+}
+
+.cdexamsave-person-actions .btn {
+    min-height: 2.65rem;
+    border-radius: .72rem;
+    font-size: .75rem;
+    font-weight: 800;
+}
+
+.cdexamsave-empty {
+    grid-column: 1 / -1;
+    padding: 3rem 1.5rem;
+    border: 1px dashed #ccd5e3;
+    border-radius: 1rem;
+    background: #f8fafc;
+    color: var(--cd-muted);
+    text-align: center;
+}
+
+.cdexamsave-table {
+    overflow: hidden;
+    border: 1px solid var(--cd-line);
+    border-radius: 1rem;
+    background: #fff;
+    box-shadow: 0 .4rem 1.3rem rgba(25, 48, 82, .05);
+}
+
+.cdexamsave-table thead th {
+    border-bottom-width: 1px;
+    background: #f6f8fc;
+    color: #56637a;
+    font-size: .69rem;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.cdexamsave-dialog-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 3000;
+    display: grid;
+    padding: 1rem;
+    place-items: center;
+    background: rgba(7, 21, 45, .72);
+    backdrop-filter: blur(7px);
+}
+
+.cdexamsave-dialog-backdrop[hidden] {
+    display: none;
+}
+
+.cdexamsave-dialog {
+    width: min(100%, 30rem);
+    padding: 2rem;
+    border: 1px solid rgba(255, 255, 255, .55);
+    border-radius: 1.3rem;
+    background: #fff;
+    box-shadow: 0 1.5rem 5rem rgba(0, 0, 0, .3);
+    text-align: center;
+}
+
+.cdexamsave-dialog-icon {
+    display: grid;
+    width: 4rem;
+    height: 4rem;
+    margin: 0 auto 1rem;
+    place-items: center;
+    border-radius: 1.15rem;
+    background: #edf2ff;
+    color: var(--cd-blue);
+    font-size: 1.35rem;
+    font-weight: 900;
+}
+
+.cdexamsave-dialog h2 {
+    color: var(--cd-ink);
+    font-size: 1.45rem;
+    font-weight: 800;
+}
+
+.cdexamsave-dialog p {
+    color: var(--cd-muted);
+}
+
+.cdexamsave-dialog-actions {
+    display: flex;
+    justify-content: center;
+    gap: .65rem;
+    margin-top: 1.4rem;
+}
+
+.cdexamsave-dialog-actions .btn {
+    min-width: 8rem;
+    border-radius: .7rem;
+    font-weight: 750;
+}
+
+.cdexamsave-toast {
+    position: fixed;
+    right: 1.5rem;
+    bottom: 1.5rem;
+    z-index: 3100;
+    padding: .9rem 1.15rem;
+    border-radius: .8rem;
+    background: var(--cd-navy);
+    color: #fff;
+    box-shadow: 0 .8rem 2.2rem rgba(7, 21, 45, .28);
+    font-weight: 700;
+}
+
+.cdexamsave-toast[hidden] {
+    display: none;
+}
+
+/* Non-dismissible lock shown in the student attempt. */
+html.cdexamsave-attempt-locked,
+html.cdexamsave-attempt-locked body {
+    overflow: hidden !important;
+}
+
+.cdexamsave-control-lock {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: grid;
+    padding: 1.25rem;
+    place-items: center;
+    background:
+        radial-gradient(circle at 20% 15%, rgba(47, 107, 255, .3), transparent 30%),
+        linear-gradient(140deg, #061329, #102a50);
+}
+
+.cdexamsave-control-panel {
+    width: min(100%, 36rem);
+    padding: 2.4rem;
+    border: 1px solid rgba(255, 255, 255, .17);
+    border-radius: 1.5rem;
+    background: rgba(255, 255, 255, .98);
+    box-shadow: 0 2rem 6rem rgba(0, 0, 0, .38);
+    text-align: center;
+}
+
+.cdexamsave-control-icon {
+    display: grid;
+    width: 5rem;
+    height: 5rem;
+    margin: 0 auto 1.3rem;
+    place-items: center;
+    border-radius: 1.4rem;
+    background: #fff0f2;
+    color: #d91f3d;
+    font-size: 2rem;
+    font-weight: 900;
+    box-shadow: 0 0 0 .55rem rgba(239, 64, 86, .08);
+}
+
+.cdexamsave-control-panel h1 {
+    margin-bottom: .75rem;
+    color: #12213d;
+    font-size: clamp(1.6rem, 5vw, 2.2rem);
+    font-weight: 850;
+    letter-spacing: -.035em;
+}
+
+.cdexamsave-control-panel p {
+    margin-bottom: 1.25rem;
+    color: #68758b;
+    font-size: 1rem;
+}
+
+.cdexamsave-control-brand {
+    margin: 0 0 .45rem !important;
+    color: #2f6bff !important;
+    font-size: .72rem !important;
+    font-weight: 850;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+.cdexamsave-control-waiting {
+    display: inline-flex;
+    align-items: center;
+    gap: .6rem;
+    padding: .58rem .85rem;
+    border-radius: 999px;
+    background: #eef3fa;
+    color: #2b3d5d;
+    font-size: .82rem;
+    font-weight: 750;
+}
+
+.cdexamsave-control-waiting i {
+    width: .55rem;
+    height: .55rem;
+    border-radius: 50%;
+    background: var(--cd-blue);
+    content: '';
+    animation: cdexamsave-pulse 1.5s ease-out infinite;
+}
+
+.cdexamsave-control-lock[data-mode="resumed"] .cdexamsave-control-icon {
+    background: #e6fbf4;
+    color: #078560;
+}
+
+.cdexamsave-control-lock[data-mode="terminated"] .cdexamsave-control-icon {
+    background: #edf1f7;
+    color: #273752;
+}
+
+@keyframes cdexamsave-pulse {
+    0% { box-shadow: 0 0 0 0 currentcolor; opacity: 1; }
+    65% { box-shadow: 0 0 0 .55rem transparent; opacity: .8; }
+    100% { box-shadow: 0 0 0 0 transparent; opacity: 1; }
+}
+
+@keyframes cdexamsave-alert-glow {
+    0%, 100% { box-shadow: 0 0 0 .25rem rgba(239, 64, 86, .07), 0 1rem 2.5rem rgba(178, 34, 58, .13); }
+    50% { box-shadow: 0 0 0 .48rem rgba(239, 64, 86, .12), 0 1.1rem 2.8rem rgba(178, 34, 58, .22); }
+}
+
+@media (max-width: 1199.98px) {
+    .cdexamsave-participant-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .cdexamsave-summary {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 767.98px) {
+    .path-mod-quiz .cdexamsave-hero {
+        display: block;
+        margin-bottom: -2rem;
+        padding: 1.75rem 1.25rem 4.5rem;
+        border-radius: 1rem;
+    }
+
+    .cdexamsave-hero-back {
+        display: inline-block;
+        margin-top: 1.2rem;
+    }
+
+    .cdexamsave-report .cdexamsave-toolbar,
+    .cdexamsave-summary {
+        margin-right: .25rem;
+        margin-left: .25rem;
+    }
+
+    .cdexamsave-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .cdexamsave-participant-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .cdexamsave-person-actions {
+        grid-template-columns: 1fr;
+    }
+
+    .cdexamsave-dialog-actions {
+        flex-direction: column-reverse;
+    }
+
+    .cdexamsave-dialog-actions .btn {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cdexamsave-hero-live::before,
+    .cdexamsave-control-waiting i,
+    .cdexamsave-person.is-paused {
+        animation: none;
+    }
+
+    .cdexamsave-person,
+    .cdexamsave-hero-back {
+        transition: none;
+    }
+}
+
+/* Final compact-density overrides (kept last to win over theme defaults). */
+.path-mod-quiz .cdexamsave-hero {
+    margin-bottom: -2rem;
+    padding: 1.35rem 1.65rem 4rem;
+    border-radius: 1.1rem;
+}
+
+.cdexamsave-hero h1 {
+    margin: .05rem 0 .35rem;
+    font-size: clamp(1.7rem, 3vw, 2.35rem);
+    line-height: 1.02;
+}
+
+.cdexamsave-hero p { font-size: .88rem; line-height: 1.35; }
+.cdexamsave-hero .cdexamsave-eyebrow { margin-bottom: .22rem; font-size: .64rem; }
+.cdexamsave-hero-live { margin-bottom: .55rem; padding: .3rem .62rem; font-size: .7rem; }
+.cdexamsave-hero-back { padding: .5rem .78rem; font-size: .78rem; }
+.cdexamsave-report { padding-bottom: 1.25rem; }
+
+.cdexamsave-report .cdexamsave-toolbar {
+    gap: .55rem;
+    margin: 0 .7rem .8rem;
+    padding: .52rem .62rem;
+    border-radius: .8rem;
+}
+
+.cdexamsave-toolbar-actions { gap: .35rem; }
+.cdexamsave-toolbar-actions .btn { padding: .42rem .62rem; font-size: .74rem; }
+.cdexamsave-live-pill { padding: .3rem .58rem; font-size: .7rem; }
+
+.cdexamsave-summary { gap: .55rem; margin: 0 .7rem 1.25rem; }
+.cdexamsave-summary .cdexamsave-card {
+    min-height: 5.35rem;
+    padding: .78rem .82rem;
+    border-radius: .8rem;
+}
+.cdexamsave-card-value { margin-bottom: .18rem; font-size: 1.85rem; }
+.cdexamsave-card-label { font-size: .65rem; }
+.cdexamsave-report h3 { margin-top: 1.35rem !important; margin-bottom: .65rem; font-size: 1.08rem; }
+
+.cdexamsave-filters { gap: .55rem; margin: .5rem 0 .75rem; }
+.cdexamsave-filters .form-control,
+.cdexamsave-filters .custom-select {
+    height: 2.35rem;
+    padding-top: .35rem;
+    padding-bottom: .35rem;
+    border-radius: .65rem;
+    font-size: .82rem;
+}
+
+.cdexamsave-participant-grid { align-items: start; gap: .7rem; }
+.cdexamsave-person { border-radius: .9rem; box-shadow: 0 .35rem 1rem rgba(25, 48, 82, .065); }
+.cdexamsave-person.is-paused {
+    box-shadow: 0 0 0 .25rem rgba(239, 64, 86, .09), 0 .7rem 1.7rem rgba(178, 34, 58, .16);
+}
+.cdexamsave-person-alert { gap: .4rem; padding: .46rem .68rem; font-size: .6rem; }
+.cdexamsave-person-alert span { width: 1.05rem; height: 1.05rem; }
+.cdexamsave-person-top { gap: .55rem; padding: .72rem .75rem .55rem; }
+.cdexamsave-person-identity { gap: .58rem; }
+.cdexamsave-avatar { flex-basis: 2.65rem; width: 2.65rem; height: 2.65rem; }
+.cdexamsave-avatar img { border-width: 2px; border-radius: .72rem; }
+.cdexamsave-avatar i { width: .7rem; height: .7rem; }
+.cdexamsave-person-copy h4 { margin-bottom: .25rem; font-size: .9rem; }
+.cdexamsave-status { padding: .22rem .44rem; font-size: .58rem; }
+
+.cdexamsave-progress { flex-basis: 2.8rem; width: 2.8rem; height: 2.8rem; }
+.cdexamsave-progress::before { width: 2.08rem; height: 2.08rem; }
+.cdexamsave-progress span { font-size: .62rem; }
+
+.cdexamsave-person-details { margin: 0 .75rem .68rem; border-radius: .65rem; }
+.cdexamsave-person-details > div { padding: .48rem .54rem; }
+.cdexamsave-person-details span { margin-bottom: .12rem; font-size: .55rem; }
+.cdexamsave-person-details strong { font-size: .73rem; }
+.cdexamsave-person-actions { gap: .42rem; padding: 0 .75rem .72rem; }
+.cdexamsave-person-actions .btn {
+    min-height: 2.2rem;
+    padding: .38rem .48rem;
+    border-radius: .58rem;
+    font-size: .68rem;
+}
+.cdexamsave-table thead th,
+.cdexamsave-table td { padding-top: .5rem; padding-bottom: .5rem; }
+
+@media (min-width: 1500px) {
+    .cdexamsave-participant-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (max-width: 767.98px) {
+    .path-mod-quiz .cdexamsave-hero {
+        margin-bottom: -1.5rem;
+        padding: 1.1rem 1rem 3.25rem;
+    }
+    .cdexamsave-hero-back { margin-top: .7rem; }
+    .cdexamsave-summary { gap: .45rem; }
+    .cdexamsave-summary .cdexamsave-card { min-height: 4.8rem; }
+}
