@@ -37,6 +37,25 @@ final class rule_test extends \advanced_testcase {
     }
 
     /**
+     * A programmatically created quiz may omit the display mode.
+     *
+     * @covers ::save_settings
+     * @return void
+     */
+    public function test_default_display_mode_when_omitted(): void {
+        global $DB;
+
+        $this->resetAfterTest(true);
+        $course = $this->getDataGenerator()->create_course();
+        $quiz = $this->getDataGenerator()->create_module('quiz', [
+            'course' => $course->id,
+            'cdexamsaveenabled' => 1,
+        ]);
+        $mode = $DB->get_field('quizaccess_cdexamsave', 'displaymode', ['quizid' => $quiz->id], MUST_EXIST);
+        $this->assertSame('both', $mode);
+    }
+
+    /**
      * Settings are inserted, updated and removed without duplicates.
      *
      * @covers ::save_settings

@@ -152,7 +152,7 @@ class quizaccess_cdexamsave extends \mod_quiz\local\access_rule_base {
         $record->graceperiodms = (int) ($quiz->cdexamsavegraceperiodms ?? 1000);
         $record->autopause = empty($quiz->cdexamsaveautopause) ? 0 : 1;
         $record->displaymode = in_array(($quiz->cdexamsavedisplaymode ?? 'both'), ['photo', 'name', 'both'], true)
-            ? $quiz->cdexamsavedisplaymode : 'both';
+            ? ($quiz->cdexamsavedisplaymode ?? 'both') : 'both';
         $record->showprogress = empty($quiz->cdexamsaveshowprogress) ? 0 : 1;
         $record->timemodified = $now;
 
