@@ -37,6 +37,20 @@ final class rule_test extends \advanced_testcase {
     }
 
     /**
+     * Moodle asks for the deadline before the new attempt has a database id.
+     *
+     * @covers \quizaccess_cdexamsave\local\control_service::get_end_time
+     * @return void
+     */
+    public function test_initial_deadline_before_insert(): void {
+        $attempt = (object) ['timestart' => 1000];
+        $quiz = (object) ['timelimit' => 120];
+        $this->assertSame(1120, local\control_service::get_end_time($attempt, $quiz));
+        $quiz->timelimit = 0;
+        $this->assertFalse(local\control_service::get_end_time($attempt, $quiz));
+    }
+
+    /**
      * A programmatically created quiz may omit the display mode.
      *
      * @covers ::save_settings

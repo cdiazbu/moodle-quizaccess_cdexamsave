@@ -49,7 +49,10 @@ define(['core/ajax'], function(Ajax) {
         var heartbeatcallback = null;
         var pausedbyteacher = false;
 
-        /** Schedule exactly one state heartbeat. */
+        /**
+         * Schedule exactly one state heartbeat.
+         * @param {Number} delay Delay in milliseconds.
+         */
         function scheduleHeartbeat(delay) {
             if (!heartbeatcallback) {
                 return;
@@ -287,7 +290,12 @@ define(['core/ajax'], function(Ajax) {
             button.focus();
         }
 
-        /** Display a non-dismissible server-authoritative attempt lock. */
+        /**
+         * Display the attempt status overlay.
+         * @param {String} titletext Status heading.
+         * @param {String} bodytext Explanation.
+         * @param {String} mode Current display state.
+         */
         function showControlOverlay(titletext, bodytext, mode) {
             var overlay = document.getElementById('cdexamsave-control-lock');
             if (!overlay) {
@@ -324,15 +332,19 @@ define(['core/ajax'], function(Ajax) {
                 document.body.appendChild(overlay);
             }
             overlay.dataset.mode = mode || 'paused';
-            overlay.querySelector('.cdexamsave-control-icon').textContent = mode === 'resumed' ? '✓' :
-                (mode === 'terminated' ? '■' : '!');
+            var icon = mode === 'terminated' ? '■' : '!';
+            overlay.querySelector('.cdexamsave-control-icon').textContent = mode === 'resumed' ? '✓' : icon;
             overlay.querySelector('[data-control-title]').textContent = titletext;
             overlay.querySelector('[data-control-body]').textContent = bodytext || '';
             overlay.querySelector('.cdexamsave-control-waiting').hidden = mode !== 'paused';
             document.documentElement.classList.add('cdexamsave-attempt-locked');
         }
 
-        /** Apply the latest control state returned by Moodle. */
+        /**
+         * Apply the latest control state returned by Moodle.
+         * @param {Object} state Server response.
+         * @returns {Object|null} Applied state.
+         */
         function handleControlState(state) {
             if (!state) {
                 return null;
@@ -380,7 +392,11 @@ define(['core/ajax'], function(Ajax) {
                 eventuuid: currentloss.id,
                 reason: currentloss.reason,
                 clienttime: Math.floor(currentloss.startedat / 1000)
-            }), beacon, true).then(handleControlState);
+            }), beacon, true).then(handleControlState).catch(function() {
+                // Retry status polling without claiming a teacher decision.
+                scheduleHeartbeat(1500);
+                return null;
+            });
         }
 
         /**
@@ -447,7 +463,11 @@ define(['core/ajax'], function(Ajax) {
                 eventuuid: loss.id,
                 reason: loss.reason,
                 duration: Math.max(1, Math.round(durationms / 1000))
-            }), false, true).then(handleControlState);
+            }), false, true).then(handleControlState).catch(function() {
+                // Retry status polling without claiming a teacher decision.
+                scheduleHeartbeat(1500);
+                return null;
+            });
             if (!config.autoPause) {
                 showWarning(durationms);
             }

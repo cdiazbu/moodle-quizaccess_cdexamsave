@@ -266,7 +266,8 @@
 .cdexamsave-hero h1 {
     margin: .15rem 0 .6rem;
     color: #fff;
-    font-size: clamp(2rem, 4vw, 3.25rem);
+    --cdexamsave-responsive-size: clamp(2rem, 4vw, 3.25rem);
+    font-size: var(--cdexamsave-responsive-size);
     font-weight: 800;
     letter-spacing: -.045em;
     line-height: 1.05;
@@ -706,7 +707,8 @@
 }
 
 .cdexamsave-dialog {
-    width: min(100%, 30rem);
+    width: 100%;
+    max-width: 30rem;
     padding: 2rem;
     border: 1px solid rgba(255, 255, 255, .55);
     border-radius: 1.3rem;
@@ -771,7 +773,7 @@
 /* Non-dismissible lock shown in the student attempt. */
 html.cdexamsave-attempt-locked,
 html.cdexamsave-attempt-locked body {
-    overflow: hidden !important;
+    overflow: hidden;
 }
 
 .cdexamsave-control-lock {
@@ -787,7 +789,8 @@ html.cdexamsave-attempt-locked body {
 }
 
 .cdexamsave-control-panel {
-    width: min(100%, 36rem);
+    width: 100%;
+    max-width: 36rem;
     padding: 2.4rem;
     border: 1px solid rgba(255, 255, 255, .17);
     border-radius: 1.5rem;
@@ -813,7 +816,8 @@ html.cdexamsave-attempt-locked body {
 .cdexamsave-control-panel h1 {
     margin-bottom: .75rem;
     color: #12213d;
-    font-size: clamp(1.6rem, 5vw, 2.2rem);
+    --cdexamsave-responsive-size: clamp(1.6rem, 5vw, 2.2rem);
+    font-size: var(--cdexamsave-responsive-size);
     font-weight: 850;
     letter-spacing: -.035em;
 }
@@ -824,10 +828,10 @@ html.cdexamsave-attempt-locked body {
     font-size: 1rem;
 }
 
-.cdexamsave-control-brand {
-    margin: 0 0 .45rem !important;
-    color: #2f6bff !important;
-    font-size: .72rem !important;
+.cdexamsave-control-lock .cdexamsave-control-brand {
+    margin: 0 0 .45rem;
+    color: #2f6bff;
+    font-size: .72rem;
     font-weight: 850;
     letter-spacing: .12em;
     text-transform: uppercase;
@@ -865,14 +869,28 @@ html.cdexamsave-attempt-locked body {
 }
 
 @keyframes cdexamsave-pulse {
-    0% { box-shadow: 0 0 0 0 currentcolor; opacity: 1; }
-    65% { box-shadow: 0 0 0 .55rem transparent; opacity: .8; }
-    100% { box-shadow: 0 0 0 0 transparent; opacity: 1; }
+    0% {
+        box-shadow: 0 0 0 0 currentcolor;
+        opacity: 1;
+    }
+    65% {
+        box-shadow: 0 0 0 .55rem transparent;
+        opacity: .8;
+    }
+    100% {
+        box-shadow: 0 0 0 0 transparent;
+        opacity: 1;
+    }
 }
 
 @keyframes cdexamsave-alert-glow {
-    0%, 100% { box-shadow: 0 0 0 .25rem rgba(239, 64, 86, .07), 0 1rem 2.5rem rgba(178, 34, 58, .13); }
-    50% { box-shadow: 0 0 0 .48rem rgba(239, 64, 86, .12), 0 1.1rem 2.8rem rgba(178, 34, 58, .22); }
+    0%,
+    100% {
+        box-shadow: 0 0 0 .25rem rgba(239, 64, 86, .07), 0 1rem 2.5rem rgba(178, 34, 58, .13);
+    }
+    50% {
+        box-shadow: 0 0 0 .48rem rgba(239, 64, 86, .12), 0 1.1rem 2.8rem rgba(178, 34, 58, .22);
+    }
 }
 
 @media (max-width: 1199.98px) {
@@ -947,15 +965,31 @@ html.cdexamsave-attempt-locked body {
 
 .cdexamsave-hero h1 {
     margin: .05rem 0 .35rem;
-    font-size: clamp(1.7rem, 3vw, 2.35rem);
+    --cdexamsave-responsive-size: clamp(1.7rem, 3vw, 2.35rem);
+    font-size: var(--cdexamsave-responsive-size);
     line-height: 1.02;
 }
 
-.cdexamsave-hero p { font-size: .88rem; line-height: 1.35; }
-.cdexamsave-hero .cdexamsave-eyebrow { margin-bottom: .22rem; font-size: .64rem; }
-.cdexamsave-hero-live { margin-bottom: .55rem; padding: .3rem .62rem; font-size: .7rem; }
-.cdexamsave-hero-back { padding: .5rem .78rem; font-size: .78rem; }
-.cdexamsave-report { padding-bottom: 1.25rem; }
+.cdexamsave-hero p {
+    font-size: .88rem;
+    line-height: 1.35;
+}
+.cdexamsave-hero .cdexamsave-eyebrow {
+    margin-bottom: .22rem;
+    font-size: .64rem;
+}
+.cdexamsave-hero-live {
+    margin-bottom: .55rem;
+    padding: .3rem .62rem;
+    font-size: .7rem;
+}
+.cdexamsave-hero-back {
+    padding: .5rem .78rem;
+    font-size: .78rem;
+}
+.cdexamsave-report {
+    padding-bottom: 1.25rem;
+}
 
 .cdexamsave-report .cdexamsave-toolbar {
     gap: .55rem;
@@ -964,21 +998,44 @@ html.cdexamsave-attempt-locked body {
     border-radius: .8rem;
 }
 
-.cdexamsave-toolbar-actions { gap: .35rem; }
-.cdexamsave-toolbar-actions .btn { padding: .42rem .62rem; font-size: .74rem; }
-.cdexamsave-live-pill { padding: .3rem .58rem; font-size: .7rem; }
+.cdexamsave-toolbar-actions {
+    gap: .35rem;
+}
+.cdexamsave-toolbar-actions .btn {
+    padding: .42rem .62rem;
+    font-size: .74rem;
+}
+.cdexamsave-live-pill {
+    padding: .3rem .58rem;
+    font-size: .7rem;
+}
 
-.cdexamsave-summary { gap: .55rem; margin: 0 .7rem 1.25rem; }
+.cdexamsave-summary {
+    gap: .55rem;
+    margin: 0 .7rem 1.25rem;
+}
 .cdexamsave-summary .cdexamsave-card {
     min-height: 5.35rem;
     padding: .78rem .82rem;
     border-radius: .8rem;
 }
-.cdexamsave-card-value { margin-bottom: .18rem; font-size: 1.85rem; }
-.cdexamsave-card-label { font-size: .65rem; }
-.cdexamsave-report h3 { margin-top: 1.35rem !important; margin-bottom: .65rem; font-size: 1.08rem; }
+.cdexamsave-card-value {
+    margin-bottom: .18rem;
+    font-size: 1.85rem;
+}
+.cdexamsave-card-label {
+    font-size: .65rem;
+}
+.cdexamsave-report h3 {
+    margin-top: 1.35rem;
+    margin-bottom: .65rem;
+    font-size: 1.08rem;
+}
 
-.cdexamsave-filters { gap: .55rem; margin: .5rem 0 .75rem; }
+.cdexamsave-filters {
+    gap: .55rem;
+    margin: .5rem 0 .75rem;
+}
 .cdexamsave-filters .form-control,
 .cdexamsave-filters .custom-select {
     height: 2.35rem;
@@ -988,30 +1045,86 @@ html.cdexamsave-attempt-locked body {
     font-size: .82rem;
 }
 
-.cdexamsave-participant-grid { align-items: start; gap: .7rem; }
-.cdexamsave-person { border-radius: .9rem; box-shadow: 0 .35rem 1rem rgba(25, 48, 82, .065); }
+.cdexamsave-participant-grid {
+    align-items: start;
+    gap: .7rem;
+}
+.cdexamsave-person {
+    border-radius: .9rem;
+    box-shadow: 0 .35rem 1rem rgba(25, 48, 82, .065);
+}
 .cdexamsave-person.is-paused {
     box-shadow: 0 0 0 .25rem rgba(239, 64, 86, .09), 0 .7rem 1.7rem rgba(178, 34, 58, .16);
 }
-.cdexamsave-person-alert { gap: .4rem; padding: .46rem .68rem; font-size: .6rem; }
-.cdexamsave-person-alert span { width: 1.05rem; height: 1.05rem; }
-.cdexamsave-person-top { gap: .55rem; padding: .72rem .75rem .55rem; }
-.cdexamsave-person-identity { gap: .58rem; }
-.cdexamsave-avatar { flex-basis: 2.65rem; width: 2.65rem; height: 2.65rem; }
-.cdexamsave-avatar img { border-width: 2px; border-radius: .72rem; }
-.cdexamsave-avatar i { width: .7rem; height: .7rem; }
-.cdexamsave-person-copy h4 { margin-bottom: .25rem; font-size: .9rem; }
-.cdexamsave-status { padding: .22rem .44rem; font-size: .58rem; }
+.cdexamsave-person-alert {
+    gap: .4rem;
+    padding: .46rem .68rem;
+    font-size: .6rem;
+}
+.cdexamsave-person-alert span {
+    width: 1.05rem;
+    height: 1.05rem;
+}
+.cdexamsave-person-top {
+    gap: .55rem;
+    padding: .72rem .75rem .55rem;
+}
+.cdexamsave-person-identity {
+    gap: .58rem;
+}
+.cdexamsave-avatar {
+    flex-basis: 2.65rem;
+    width: 2.65rem;
+    height: 2.65rem;
+}
+.cdexamsave-avatar img {
+    border-width: 2px;
+    border-radius: .72rem;
+}
+.cdexamsave-avatar i {
+    width: .7rem;
+    height: .7rem;
+}
+.cdexamsave-person-copy h4 {
+    margin-bottom: .25rem;
+    font-size: .9rem;
+}
+.cdexamsave-status {
+    padding: .22rem .44rem;
+    font-size: .58rem;
+}
 
-.cdexamsave-progress { flex-basis: 2.8rem; width: 2.8rem; height: 2.8rem; }
-.cdexamsave-progress::before { width: 2.08rem; height: 2.08rem; }
-.cdexamsave-progress span { font-size: .62rem; }
+.cdexamsave-progress {
+    flex-basis: 2.8rem;
+    width: 2.8rem;
+    height: 2.8rem;
+}
+.cdexamsave-progress::before {
+    width: 2.08rem;
+    height: 2.08rem;
+}
+.cdexamsave-progress span {
+    font-size: .62rem;
+}
 
-.cdexamsave-person-details { margin: 0 .75rem .68rem; border-radius: .65rem; }
-.cdexamsave-person-details > div { padding: .48rem .54rem; }
-.cdexamsave-person-details span { margin-bottom: .12rem; font-size: .55rem; }
-.cdexamsave-person-details strong { font-size: .73rem; }
-.cdexamsave-person-actions { gap: .42rem; padding: 0 .75rem .72rem; }
+.cdexamsave-person-details {
+    margin: 0 .75rem .68rem;
+    border-radius: .65rem;
+}
+.cdexamsave-person-details > div {
+    padding: .48rem .54rem;
+}
+.cdexamsave-person-details span {
+    margin-bottom: .12rem;
+    font-size: .55rem;
+}
+.cdexamsave-person-details strong {
+    font-size: .73rem;
+}
+.cdexamsave-person-actions {
+    gap: .42rem;
+    padding: 0 .75rem .72rem;
+}
 .cdexamsave-person-actions .btn {
     min-height: 2.2rem;
     padding: .38rem .48rem;
@@ -1019,10 +1132,15 @@ html.cdexamsave-attempt-locked body {
     font-size: .68rem;
 }
 .cdexamsave-table thead th,
-.cdexamsave-table td { padding-top: .5rem; padding-bottom: .5rem; }
+.cdexamsave-table td {
+    padding-top: .5rem;
+    padding-bottom: .5rem;
+}
 
 @media (min-width: 1500px) {
-    .cdexamsave-participant-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .cdexamsave-participant-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
 }
 
 @media (max-width: 767.98px) {
@@ -1030,7 +1148,13 @@ html.cdexamsave-attempt-locked body {
         margin-bottom: -1.5rem;
         padding: 1.1rem 1rem 3.25rem;
     }
-    .cdexamsave-hero-back { margin-top: .7rem; }
-    .cdexamsave-summary { gap: .45rem; }
-    .cdexamsave-summary .cdexamsave-card { min-height: 4.8rem; }
+    .cdexamsave-hero-back {
+        margin-top: .7rem;
+    }
+    .cdexamsave-summary {
+        gap: .45rem;
+    }
+    .cdexamsave-summary .cdexamsave-card {
+        min-height: 4.8rem;
+    }
 }
