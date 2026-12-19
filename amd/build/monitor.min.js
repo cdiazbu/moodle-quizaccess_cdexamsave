@@ -332,8 +332,8 @@ define(['core/ajax'], function(Ajax) {
                 document.body.appendChild(overlay);
             }
             overlay.dataset.mode = mode || 'paused';
-            var icon = mode === 'terminated' ? '■' : '!';
-            overlay.querySelector('.cdexamsave-control-icon').textContent = mode === 'resumed' ? '✓' : icon;
+            var statusIcon = mode === 'terminated' ? '■' : '!';
+            overlay.querySelector('.cdexamsave-control-icon').textContent = mode === 'resumed' ? '✓' : statusIcon;
             overlay.querySelector('[data-control-title]').textContent = titletext;
             overlay.querySelector('[data-control-body]').textContent = bodytext || '';
             overlay.querySelector('.cdexamsave-control-waiting').hidden = mode !== 'paused';
